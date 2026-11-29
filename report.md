@@ -1,8 +1,8 @@
 # Live attack report
 
-2026-11-29T16:51:00.474Z
+2026-11-29T16:57:07.271Z
 
-**23/23 passed**
+**29/29 passed**
 
 | Result | Check | HTTP | Response |
 |---|---|---|---|
@@ -28,4 +28,10 @@
 | PASS | Cannot list photo bucket | 200 | `[]` |
 | PASS | Cannot upload photo | 400 | `{"statusCode":"403","error":"Unauthorized","message":"new row violates row-level security policy","code":"AccessDenied"}` |
 | PASS | GraphQL endpoint gone | 200 | `{"errors": [{"message": "pg_graphql extension is not enabled."}]}` |
+| PASS | Order function: other websites blocked | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
+| PASS | Order function: fake robot-check token refused | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
+| PASS | Order function: no robot-check token refused | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
+| PASS | Order function: honeypot refused | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
+| PASS | Order function: GET refused | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
+| PASS | Order function: huge body refused | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
 | PASS | Website is up with CSP | 200 | `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="r` |
