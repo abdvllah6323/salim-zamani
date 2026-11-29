@@ -1,6 +1,6 @@
 # Live attack report
 
-2026-11-29T16:58:06.015Z
+2026-11-29T17:37:55.234Z
 
 **29/29 passed**
 
@@ -34,4 +34,4 @@
 | PASS | Order function: honeypot refused | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
 | PASS | Order function: GET refused | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
 | PASS | Order function: huge body refused | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
-| PASS | Website is up with CSP | 200 | `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="r` |
+| PASS | Website is up with CSP | 200 | `<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-sca` |
