@@ -5,12 +5,13 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { BUSINESS } from '../lib/config';
 
-interface Props { title?: string; description?: string; active?: string; noindex?: boolean }
+interface Props { title?: string; description?: string; active?: string; noindex?: boolean; preconnect?: string[] }
 const {
   title = BUSINESS.name,
   description = 'Elegant furniture and complete house finishing in Kaduna, Nigeria. Sofas, beds, wardrobes, cabinets and more from Salim Zamani Furnitures.',
   active = 'home',
   noindex = false,
+  preconnect = [],
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -32,6 +33,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <meta name="theme-color" content="#f7f1e9" />
   <script is:inline src={`${base}theme-init.js`}></script>
   <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+  {preconnect.map((h) => <link rel="preconnect" href={h} />)}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />

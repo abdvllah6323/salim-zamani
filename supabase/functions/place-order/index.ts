@@ -75,19 +75,24 @@ function validate(body: any): { customer: Customer; items: { product_id: string;
   return { customer, items, token };
 }
 
-async function verifyTurnstile(token: string, ip: string) {
+/** Returns '' when the token is valid, otherwise a short reason code (safe to show; no secrets). */
+async function verifyTurnstile(token: string): Promise<string> {
+  const secret = env('TURNSTILE_SECRET_KEY').trim();
+  if (!secret) return 'no-secret';
   const form = new FormData();
-  form.append('secret', env('TURNSTILE_SECRET_KEY'));
+  form.append('secret', secret);
   form.append('response', token);
-  if (ip) form.append('remoteip', ip);
   try {
     const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST', body: form, signal: AbortSignal.timeout(8000),
     });
     const d = await r.json();
-    return d?.success === true && d?.hostname === SITE_HOSTNAME && (d?.action ?? 'order') === 'order';
+    if (d?.success !== true) return (Array.isArray(d?.['error-codes']) && d['error-codes'].join(',')) || 'rejected';
+    if (d?.hostname !== SITE_HOSTNAME) return 'hostname-mismatch';
+    if (d?.action && d.action !== 'order') return 'action-mismatch';
+    return '';
   } catch {
-    return false;
+    return 'verify-unreachable';
   }
 }
 
@@ -148,8 +153,10 @@ Deno.serve(async (req) => {
   if (typeof v === 'string') return fail(origin, 400, v);
 
   const ip = (req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || '').split(',')[0].trim().slice(0, 64);
-  if (!env('TURNSTILE_SECRET_KEY') || !(await verifyTurnstile(v.token, ip))) {
-    return fail(origin, 403, 'The security check failed. Please refresh the page and try again.');
+  const why = await verifyTurnstile(v.token);
+  if (why) {
+    console.error('turnstile failed', why);
+    return fail(origin, 403, `The security check failed. Please refresh the page and try again. (${why.slice(0, 80)})`);
   }
   const ipHash = ip && env('IP_SALT') ? await sha256Hex(`${env('IP_SALT')}:${ip}`) : null;
 

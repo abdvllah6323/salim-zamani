@@ -92,6 +92,14 @@ function whatsappText(ref?: string) {
   ].join('\n');
 }
 
+function tsStatus(state: 'wait' | 'ok' | 'err', text: string) {
+  const st = $('ts-status');
+  st.hidden = false;
+  st.dataset.state = state;
+  st.replaceChildren(state === 'wait' ? el('span', 'spin', null, { 'aria-hidden': 'true' }) : icon(state === 'ok' ? 'shield' : 'alert'), el('span', null, text));
+  if (!sending) place.disabled = state !== 'ok';
+}
+
 function loadTurnstile() {
   const box = $('ts');
   if (!SITE_KEY) {
@@ -99,19 +107,21 @@ function loadTurnstile() {
     box.append(el('p', 'muted', 'Online ordering opens soon. You can send your order on WhatsApp right now.'));
     return;
   }
-  if (DEMO) { token = 'local-preview'; return; } // local screenshots only; real checks happen on the server
+  if (DEMO) { token = 'local-preview'; tsStatus('ok', 'Secure checkout verified'); return; } // local screenshots only
+  tsStatus('wait', 'Checking your connection is secure…');
   const s = document.createElement('script');
   s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
   s.async = true;
   s.onload = () => {
     widgetId = window.turnstile?.render(box, {
       sitekey: SITE_KEY, action: 'order', theme: 'auto', appearance: 'interaction-only',
-      callback: (t: string) => { token = t; },
-      'expired-callback': () => { token = ''; },
-      'error-callback': () => { token = ''; },
+      callback: (t: string) => { token = t; tsStatus('ok', 'Secure checkout verified'); },
+      'before-interactive-callback': () => tsStatus('wait', 'Please tick the box below to continue'),
+      'expired-callback': () => { token = ''; tsStatus('wait', 'Re-checking…'); try { window.turnstile?.reset(widgetId); } catch { /* ignore */ } },
+      'error-callback': () => { token = ''; tsStatus('err', "Security check didn't load. Refresh the page, or send your order on WhatsApp."); },
     });
   };
-  s.onerror = () => { box.append(el('p', 'muted', "The security check couldn't load. Please refresh, or send your order on WhatsApp.")); };
+  s.onerror = () => tsStatus('err', "Security check couldn't load. Refresh the page, or send your order on WhatsApp.");
   document.head.append(s);
 }
 
@@ -159,10 +169,10 @@ async function submit(e: Event) {
   } catch (err) {
     if (!msg.textContent) msg.textContent = 'We could not reach the shop. Check your connection and try again, or send your order on WhatsApp.';
     token = '';
-    try { window.turnstile?.reset(widgetId); } catch { /* ignore */ }
-    place.disabled = false;
     place.classList.remove('busy');
     place.replaceChildren(icon('check', ''), el('span', null, 'Place order'));
+    tsStatus('wait', 'Re-checking…');
+    try { window.turnstile?.reset(widgetId); } catch { /* ignore */ }
   } finally {
     sending = false;
   }
