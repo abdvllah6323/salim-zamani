@@ -1,13 +1,13 @@
 # Live attack report
 
-2026-11-29T18:45:46.825Z
+2026-11-29T18:53:33.379Z
 
 **29/29 passed**
 
 | Result | Check | HTTP | Response |
 |---|---|---|---|
 | PASS | Public can list categories | 200 | `[{"id":1,"name":"Sofas"}, {"id":2,"name":"Chairs"}, {"id":3,"name":"Beds & bed frames"}, {"id":4,"name":"Wardrobes"}, {"id":5,"name"` |
-| PASS | Public can read live products | 200 | `[]` |
+| PASS | Public can read live products | 200 | `[{"id":"292aa0dc-b366-44f0-85b1-0f375fae22ea","name":"TEST ITEM - do not buy","price_ngn":1000}]` |
 | PASS | Hidden product columns blocked | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.products TO anon;","me` |
 | PASS | Cannot filter by hidden column | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.products TO anon;","me` |
 | PASS | Cannot read hidden products by id trick | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.products TO anon;","me` |
@@ -29,7 +29,7 @@
 | PASS | Cannot upload photo | 400 | `{"statusCode":"403","error":"Unauthorized","message":"new row violates row-level security policy","code":"AccessDenied"}` |
 | PASS | GraphQL endpoint gone | 200 | `{"errors": [{"message": "pg_graphql extension is not enabled."}]}` |
 | PASS | Order function: other websites blocked | 403 | `{"ok":false,"error":"Forbidden."}` |
-| PASS | Order function: fake robot-check token refused | 403 | `{"ok":false,"error":"The security check failed. Please refresh the page and try again."}` |
+| PASS | Order function: fake robot-check token refused | 403 | `{"ok":false,"error":"The security check failed. Please refresh the page and try again. (invalid-input-secret)"}` |
 | PASS | Order function: no robot-check token refused | 400 | `{"ok":false,"error":"Please complete the security check."}` |
 | PASS | Order function: honeypot refused | 400 | `{"ok":false,"error":"Invalid request."}` |
 | PASS | Order function: GET refused | 405 | `{"ok":false,"error":"Method not allowed."}` |
