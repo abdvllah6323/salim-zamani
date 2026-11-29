@@ -1,13 +1,13 @@
 # Live attack report
 
-2026-11-29T19:36:40.422Z
+2026-11-29T21:59:02.316Z
 
-**32/32 passed**
+**35/35 passed**
 
 | Result | Check | HTTP | Response |
 |---|---|---|---|
 | PASS | Public can list categories | 200 | `[{"id":1,"name":"Sofas"}, {"id":2,"name":"Chairs"}, {"id":3,"name":"Beds & bed frames"}, {"id":4,"name":"Wardrobes"}, {"id":5,"name"` |
-| PASS | Public can read live products | 200 | `[{"id":"292aa0dc-b366-44f0-85b1-0f375fae22ea","name":"TEST ITEM - do not buy","price_ngn":1000}]` |
+| PASS | Public can read live products | 200 | `[]` |
 | PASS | Hidden product columns blocked | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.products TO anon;","me` |
 | PASS | Cannot filter by hidden column | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.products TO anon;","me` |
 | PASS | Cannot read hidden products by id trick | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.products TO anon;","me` |
@@ -28,9 +28,12 @@
 | PASS | Cannot list photo bucket | 200 | `[]` |
 | PASS | Cannot upload photo | 400 | `{"statusCode":"403","error":"Unauthorized","message":"new row violates row-level security policy","code":"AccessDenied"}` |
 | PASS | GraphQL endpoint gone | 200 | `{"errors": [{"message": "pg_graphql extension is not enabled."}]}` |
-| PASS | Tracking: random token finds nothing | 404 | `{"code":"PGRST202","details":"Searched for the function public.track_order with parameter p_token or with a single unnamed json/jsonb parame` |
-| PASS | Tracking: injection attempt finds nothing | 404 | `{"code":"PGRST202","details":"Searched for the function public.track_order with parameter p_token or with a single unnamed json/jsonb parame` |
-| PASS | Tracking: cannot list orders by status | 400 | `{"code":"42703","details":null,"hint":null,"message":"column orders.track_token does not exist"}` |
+| PASS | Tracking: random token finds nothing | 200 | `[]` |
+| PASS | Tracking: injection attempt finds nothing | 200 | `[]` |
+| PASS | Tracking: cannot list orders by status | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.orders TO anon;","mess` |
+| PASS | Admin stats closed to the public | 404 | `{"code":"PGRST202","details":"Searched for the function public.admin_stats without parameters or with a single unnamed json/jsonb parameter,` |
+| PASS | Admin status closed to the public | 404 | `{"code":"PGRST202","details":"Searched for the function public.admin_status without parameters or with a single unnamed json/jsonb parameter` |
+| PASS | Admin page not indexed | 404 | `<!DOCTYPE html> <html> <head> <meta http-equiv="Content-type" content="text/html; charset=utf-8"> <meta http-equiv="Content-Securi` |
 | PASS | Order function: other websites blocked | 403 | `{"ok":false,"error":"Forbidden."}` |
 | PASS | Order function: fake robot-check token refused | 403 | `{"ok":false,"error":"The security check failed. Please refresh the page and try again. (invalid-input-response)"}` |
 | PASS | Order function: no robot-check token refused | 400 | `{"ok":false,"error":"Please complete the security check."}` |
