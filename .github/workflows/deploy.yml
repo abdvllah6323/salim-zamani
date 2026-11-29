@@ -51,6 +51,14 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run build
+        env: { PUBLIC_DEMO: '', PUBLIC_DEMO_XSS: '' }
+      - name: Refuse to ship demo data or inline scripts
+        run: |
+          if grep -rlE "Sample:|demo-data|PUBLIC_DEMO" dist; then echo "Demo code leaked into the build"; exit 1; fi
+          for f in $(find dist -name '*.html'); do
+            grep -q 'http-equiv="content-security-policy"' "$f" || { echo "Missing CSP: $f"; exit 1; }
+            if grep -oE '<script[^>]*>[^<]+</script>' "$f" | grep -q .; then echo "Inline script in $f"; exit 1; fi
+          done
       - name: Refuse to ship secrets
         run: |
           # Real secret values (not library code that merely mentions the prefixes):

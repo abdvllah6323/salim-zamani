@@ -25,6 +25,8 @@ const refusedOrEmpty = (s, b) => s >= 400 || b.trim() === '[]';
 await probe('Public can list categories', `${R}/categories?select=id,name`, {}, (s, b) => s === 200 && b.includes('Sofas'));
 await probe('Public can read live products', `${R}/products?select=id,name,price_ngn`, {}, (s) => s === 200);
 await probe('Hidden product columns blocked', `${R}/products?select=is_published,archived_at`, {}, refused);
+await probe('Cannot filter by hidden column', `${R}/products?select=id&is_published=eq.false`, {}, refused);
+await probe('Cannot read hidden products by id trick', `${R}/products?select=id,name&or=(archived_at.not.is.null,is_published.eq.false)`, {}, refused);
 await probe('select=* on products blocked', `${R}/products?select=*`, {}, refused);
 await probe('Orders unreadable', `${R}/orders?select=*`, {}, refused);
 await probe('Order items unreadable', `${R}/order_items?select=*`, {}, refused);

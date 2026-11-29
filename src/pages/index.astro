@@ -27,19 +27,19 @@ const gallery = [
     <h1>Elegant furniture for beautiful living</h1>
     <p>Sofas, beds, wardrobes and cabinets made to bring style and comfort to every room, plus complete house finishing when you need it.</p>
     <div class="cta">
-      <a class="btn btn-dark" href={`${b}#shop`}>Shop the collection <Icon name="arrow" class="" /></a>
+      <a class="btn btn-dark" href={`${b}shop/`}>Shop the collection <Icon name="arrow" class="" /></a>
       <a class="btn btn-ghost" href={waLink()} {...ext}><Icon name="chat" class="" /> Chat on WhatsApp</a>
     </div>
   </div></div>
 </section>
 
-<section class="band" id="shop"><div class="wrap">
+<section class="band" id="categories"><div class="wrap">
   <div class="head"><h2>Shop by category</h2></div>
   <div class="cats">
-    {cats.map(([img, alt, label]) => (
-      <a class="cat" href={`${b}#shop`}><div class="ph"><img src={`${b}img/${img}.webp`} alt={alt} loading="lazy" /></div><span>{label}</span></a>
+    {cats.map(([img, alt, label, slug]) => (
+      <a class="cat" href={`${b}shop/?category=${slug}`}><div class="ph"><img src={`${b}img/${img}.webp`} alt={alt} loading="lazy" /></div><span>{label}</span></a>
     ))}
-    <a class="cat more" href={`${b}#shop`}><div class="ph">
+    <a class="cat more" href={`${b}shop/`}><div class="ph">
       <h3>And more for your home</h3>
       <ul><li>Coffee tables</li><li>Consoles</li><li>Kitchen cabinets</li><li>Doors &amp; drawers</li><li>Bookshelves</li></ul>
       <em>Browse all →</em></div><span>Everything else</span></a>
@@ -47,8 +47,8 @@ const gallery = [
 </div></section>
 
 <section class="band pt0" id="featured" hidden><div class="wrap">
-  <div class="head"><h2>Featured products</h2><a class="btn btn-dark more" href={`${b}#shop`}>View all <Icon name="arrow" class="" /></a></div>
-  <div class="prods" id="prods"></div>
+  <div class="head"><h2>Featured products</h2><a class="btn btn-dark more" href={`${b}shop/`}>View all <Icon name="arrow" class="" /></a></div>
+  <div class="pgrid" id="prods"></div>
 </div></section>
 
 <section class="band finish" id="services"><div class="wrap">
@@ -74,7 +74,7 @@ const gallery = [
       <div class="kicker">Style · Comfort · Elegance</div>
       <h2>Statement pieces for every room</h2>
       <p>From plush sofas to carved wardrobes, each piece is chosen to make your home feel finished, comfortable and unmistakably yours.</p>
-      <div><a class="btn btn-dark" href={`${b}#shop`}>Explore the collection <Icon name="arrow" class="" /></a></div>
+      <div><a class="btn btn-dark" href={`${b}shop/`}>Explore the collection <Icon name="arrow" class="" /></a></div>
     </div>
     <img src={`${b}img/banner.webp`} alt="White marble-pattern sofa with gold detail" loading="lazy" />
   </div>

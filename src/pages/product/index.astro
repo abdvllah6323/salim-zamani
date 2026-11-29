@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { BUSINESS } from '../../lib/config';
+const b = import.meta.env.BASE_URL;
+---
+<Base title="Salim Zamani Furnitures" active="shop">
+  <div class="wrap pdp" id="pdp">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href={b}>Home</a><span aria-hidden="true">/</span><a href={`${b}shop/`}>Shop</a>
+      <span aria-hidden="true" id="crumb-sep" hidden>/</span><a id="crumb-cat" hidden></a>
+    </nav>
+
+    <div class="pdp-grid" id="pdp-main">
+      <div class="gallery">
+        <div class="g-track" id="track" tabindex="0" aria-label="Product photos" aria-roledescription="carousel">
+          <div class="g-slide sk"></div>
+        </div>
+        <button class="g-nav prev" id="prev" type="button" aria-label="Previous photo" hidden><Icon name="left" /></button>
+        <button class="g-nav next" id="next" type="button" aria-label="Next photo" hidden><Icon name="right" /></button>
+        <div class="g-dots" id="dots" aria-hidden="true"></div>
+        <div class="g-thumbs" id="thumbs"></div>
+      </div>
+
+      <div class="pdp-info">
+        <span class="pcard-cat" id="cat"><span class="sk-line w30"></span></span>
+        <h1 id="name"><span class="sk-line w80 tall"></span></h1>
+        <p class="pdp-price" id="price"><span class="sk-line w40"></span></p>
+        <div class="pdp-desc" id="desc"><span class="sk-line w80"></span><span class="sk-line w80"></span><span class="sk-line w40"></span></div>
+        <div class="pdp-actions">
+          <a class="btn btn-dark btn-wide" id="ask" href="#" rel="noopener noreferrer" target="_blank"><Icon name="chat" class="" /> Ask about this piece on WhatsApp</a>
+        </div>
+        <ul class="pdp-notes">
+          <li><Icon name="shield" /><span>No payment is taken on this website. You agree payment and delivery directly with us after you order.</span></li>
+          <li><Icon name="pin" /><span>Based in {BUSINESS.location}.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="state" id="state-missing" hidden>
+      <Icon name="sofa" />
+      <h2>This piece isn't available</h2>
+      <p>It may have sold or been taken down. Have a look at what's in the collection now.</p>
+      <a class="btn btn-dark" href={`${b}shop/`}>Back to the shop</a>
+    </div>
+    <div class="state" id="state-error" hidden>
+      <Icon name="alert" />
+      <h2>We couldn't load this piece</h2>
+      <p>Please check your internet connection and try again.</p>
+      <button class="btn btn-dark" id="retry" type="button">Try again</button>
+    </div>
+
+    <section class="related" id="related" hidden>
+      <div class="head left"><h2>You may also like</h2></div>
+      <div class="pgrid" id="related-grid"></div>
+    </section>
+  </div>
+  <script src="../../scripts/product.ts"></script>
+</Base>

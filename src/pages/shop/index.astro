@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { waLink } from '../../lib/config';
+const b = import.meta.env.BASE_URL;
+---
+<Base title="Shop · Salim Zamani Furnitures" description="Browse sofas, chairs, beds, wardrobes, cabinets and more from Salim Zamani Furnitures in Kaduna." active="shop">
+  <section class="page-hero"><div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={b}>Home</a><span aria-hidden="true">/</span><span>Shop</span></nav>
+    <h1>The collection</h1>
+    <p>Sofas, beds, wardrobes and more, made to bring style and comfort to every room.</p>
+  </div></section>
+
+  <section class="wrap shop">
+    <div class="filters">
+      <div class="chips" id="chips" aria-label="Categories"></div>
+      <div class="filter-row" role="search">
+        <label class="search">
+          <Icon name="search" />
+          <span class="sr-only">Search furniture</span>
+          <input type="search" id="q" maxlength="60" placeholder="Search furniture" autocomplete="off" enterkeyhint="search" />
+        </label>
+        <label class="sort">
+          <span class="sr-only">Sort by</span>
+          <select id="sort">
+            <option value="newest">Newest first</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+          </select>
+          <Icon name="chevron" />
+        </label>
+      </div>
+    </div>
+
+    <p class="result-count" id="count" aria-live="polite"></p>
+    <div class="pgrid" id="grid"></div>
+
+    <div class="state" id="state-empty" hidden>
+      <Icon name="sofa" />
+      <h2>New pieces are on the way</h2>
+      <p>The collection is being updated. Message us on WhatsApp to ask what's available right now.</p>
+      <a class="btn btn-dark" href={waLink('Hello Salim Zamani Furnitures, what furniture do you have available right now?')} rel="noopener noreferrer" target="_blank"><Icon name="chat" class="" /> Ask on WhatsApp</a>
+    </div>
+    <div class="state" id="state-none" hidden>
+      <Icon name="search" />
+      <h2 id="none-title">No matches</h2>
+      <p>Try another word or category, or ask us on WhatsApp. We may be able to make it for you.</p>
+      <button class="btn btn-dark" id="clear" type="button">Clear filters</button>
+    </div>
+    <div class="state" id="state-error" hidden>
+      <Icon name="alert" />
+      <h2>We couldn't load the collection</h2>
+      <p>Please check your internet connection and try again.</p>
+      <button class="btn btn-dark" id="retry" type="button">Try again</button>
+    </div>
+
+    <div class="more-wrap"><button class="btn btn-ghost" id="more" type="button" hidden>Load more</button></div>
+  </section>
+  <script src="../../scripts/shop.ts"></script>
+</Base>
