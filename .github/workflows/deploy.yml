@@ -53,8 +53,11 @@ jobs:
       - run: npm run build
       - name: Refuse to ship secrets
         run: |
-          if grep -rEl "service_role|sb_secret_|SUPABASE_SERVICE|re_[A-Za-z0-9]{20,}" dist; then
-            echo "A secret-looking value is in the build output"; exit 1; fi
+          # Real secret values (not library code that merely mentions the prefixes):
+          # Supabase secret keys, any JWT (legacy service_role keys are JWTs), Resend keys.
+          pattern='sb_secret_[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.|re_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}'
+          if grep -rEl "$pattern" dist src public supabase scripts; then
+            echo "A secret-looking value is in the repo or build output"; exit 1; fi
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with: { path: dist }
 
