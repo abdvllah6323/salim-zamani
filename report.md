@@ -1,6 +1,6 @@
 # Live attack report
 
-2026-11-29T21:59:02.316Z
+2026-11-29T22:00:09.477Z
 
 **35/35 passed**
 
@@ -33,7 +33,7 @@
 | PASS | Tracking: cannot list orders by status | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.orders TO anon;","mess` |
 | PASS | Admin stats closed to the public | 404 | `{"code":"PGRST202","details":"Searched for the function public.admin_stats without parameters or with a single unnamed json/jsonb parameter,` |
 | PASS | Admin status closed to the public | 404 | `{"code":"PGRST202","details":"Searched for the function public.admin_status without parameters or with a single unnamed json/jsonb parameter` |
-| PASS | Admin page not indexed | 404 | `<!DOCTYPE html> <html> <head> <meta http-equiv="Content-type" content="text/html; charset=utf-8"> <meta http-equiv="Content-Securi` |
+| PASS | Admin page not indexed | 200 | `User-agent: * Disallow: /salim-zamani/admin/ Disallow: /salim-zamani/track/ Disallow: /salim-zamani/checkout/ ` |
 | PASS | Order function: other websites blocked | 403 | `{"ok":false,"error":"Forbidden."}` |
 | PASS | Order function: fake robot-check token refused | 403 | `{"ok":false,"error":"The security check failed. Please refresh the page and try again. (invalid-input-response)"}` |
 | PASS | Order function: no robot-check token refused | 400 | `{"ok":false,"error":"Please complete the security check."}` |
