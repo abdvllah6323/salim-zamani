@@ -1,0 +1,43 @@
+name: Live attack check
+
+# Probes the live database with the public key, the way an attacker would,
+# and appends the report to the `security-results` branch.
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/live-attack.mjs
+      - supabase/**
+      - .github/workflows/live-attack.yml
+  schedule:
+    - cron: '41 4 * * 1'   # every Monday
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22 }
+      - run: node scripts/live-attack.mjs | tee "$RUNNER_TEMP/report.md"
+      - name: Save report to security-results branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          mkdir "$RUNNER_TEMP/out" && cd "$RUNNER_TEMP/out"
+          if git clone -q --depth 1 --branch security-results "$remote" . 2>/dev/null; then :; else
+            git init -q -b security-results && git remote add origin "$remote"; fi
+          cp "$RUNNER_TEMP/report.md" report.md
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com add report.md
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Live attack report" || exit 0
+          git push -q origin security-results
+      - name: Fail if anything is open
+        run: "! grep -q FAIL \"$RUNNER_TEMP/report.md\""
