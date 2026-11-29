@@ -55,6 +55,31 @@ export function productCard(p: Product, cats?: Map<number, Category>) {
   return card;
 }
 
+/** Large showcase card used for Featured products. */
+export function featuredCard(p: Product, cats?: Map<number, Category>) {
+  const card = el('article', 'fcard');
+  const link = el('a', 'fcard-link', null, { href: productHref(p.id), 'aria-label': p.name });
+  const ph = el('div', 'fcard-ph');
+  if (p.images[0]) {
+    const img = el('img');
+    img.src = imageUrl(p.images[0]);
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    ph.append(img);
+  } else ph.append(icon('sofa', 'ic pcard-noimg'));
+  const cat = p.category_id != null ? cats?.get(p.category_id)?.name : undefined;
+  const bd = el('div', 'fcard-bd');
+  if (cat) bd.append(el('span', 'fcard-cat', cat));
+  bd.append(el('h3', null, p.name));
+  const row = el('div', 'fcard-row');
+  row.append(el('span', 'fcard-price', naira(p.price_ngn)), addButton(p));
+  bd.append(row);
+  link.append(ph);
+  card.append(link, bd);
+  return card;
+}
+
 /** Round cart-with-plus button. */
 export function addButton(p: Product, qty: () => number = () => 1) {
   const b = el('button', 'addbtn', null, { type: 'button', 'aria-label': `Add ${p.name} to cart` });

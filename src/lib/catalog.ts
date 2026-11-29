@@ -114,10 +114,10 @@ export async function getRelated(p: Product, limit = 4): Promise<Product[]> {
   return toProducts(data);
 }
 
-export async function getFeatured(): Promise<Product[]> {
-  if (DEMO) return (await demo()).products.slice(0, 4);
+export async function getFeatured(limit = 8): Promise<Product[]> {
+  if (DEMO) return (await demo()).products.slice(0, Math.min(limit, 6));
   const { data, error } = await supabase.from('products').select(COLS)
-    .eq('is_featured', true).order('featured_rank').order('created_at', { ascending: false }).limit(8);
+    .eq('is_featured', true).order('featured_rank').order('created_at', { ascending: false }).limit(Math.max(1, Math.min(48, limit)));
   if (error) return [];
   return toProducts(data);
 }

@@ -1,6 +1,7 @@
+import { reveal, revealBelowFold } from './motion';
 import { cartCount } from '../lib/cart';
 import { getFeatured, getCategories } from '../lib/catalog';
-import { productCard } from './ui';
+import { featuredCard } from './ui';
 
 // Mobile menu: folds down over the page
 const btn = document.getElementById('menuBtn');
@@ -23,15 +24,48 @@ if (btn && drawer && scrim) {
   matchMedia('(min-width: 961px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
 }
 
-// Featured products: rendered only when the owner has picked some.
+// Featured products: one big card at a time on phones, three on desktop.
+// Rendered only when the owner has picked some; otherwise the section stays hidden.
 const section = document.getElementById('featured');
-const grid = document.getElementById('prods');
-if (section && grid) {
-  Promise.all([getFeatured(), getCategories().catch(() => [])]).then(([items, cats]) => {
-    if (!items.length) return; // no heading, no empty box: the section stays hidden
+const track = document.getElementById('prods');
+if (section && track) {
+  Promise.all([getFeatured(8), getCategories().catch(() => [])]).then(([items, cats]) => {
+    if (!items.length) return;
     const map = new Map(cats.map((c) => [c.id, c]));
-    grid.replaceChildren(...items.map((p) => productCard(p, map)));
+    track.replaceChildren(...items.map((p) => featuredCard(p, map)));
     section.hidden = false;
+    reveal(track.children, 90);
+    // The card in focus is full size; its neighbours sit slightly back until they slide in.
+    const focusIO = new IntersectionObserver((es) => {
+      for (const e of es) e.target.classList.toggle('in', e.intersectionRatio > 0.7);
+    }, { root: track, threshold: [0, 0.7, 1] });
+    [...track.children].forEach((c) => focusIO.observe(c));
+    const prev = document.getElementById('fprev') as HTMLButtonElement;
+    const next = document.getElementById('fnext') as HTMLButtonElement;
+    const count = document.getElementById('fcount')!;
+    const cards = [...track.children] as HTMLElement[];
+    const step = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth);
+    const perView = () => Math.max(1, Math.round(track.clientWidth / step()));
+    const update = () => {
+      const i = Math.round(track.scrollLeft / step());
+      const last = Math.max(0, cards.length - perView());
+      prev.disabled = i <= 0;
+      next.disabled = i >= last;
+      const shown = perView();
+      count.textContent = cards.length > shown ? `${Math.min(i + 1, cards.length)} / ${cards.length}` : '';
+      prev.hidden = next.hidden = cards.length <= shown;
+    };
+    const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: smooth }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: smooth }));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
+    });
+    let raf = 0;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+    new ResizeObserver(update).observe(track);
+    update();
   }).catch(() => {});
 }
 
@@ -46,3 +80,5 @@ const paint = (bump = false) => {
 };
 paint();
 window.addEventListener('cart:change', () => paint(true));
+
+revealBelowFold('.head, .cat, .finish .ph, .finish .steps li, .show, .how > div, .gal img, .wa');

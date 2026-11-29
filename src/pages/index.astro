@@ -47,8 +47,13 @@ const gallery = [
 </div></section>
 
 <section class="band pt0" id="featured" hidden><div class="wrap">
-  <div class="head"><h2>Featured products</h2><a class="btn btn-dark more" href={`${b}shop/`}>View all <Icon name="arrow" class="" /></a></div>
-  <div class="pgrid" id="prods"></div>
+  <div class="head"><h2>Featured products</h2><a class="btn btn-dark more" href={`${b}featured/`}>View all <Icon name="arrow" class="" /></a></div>
+  <div class="fcar">
+    <div class="fcar-track" id="prods" tabindex="0" aria-label="Featured products" aria-roledescription="carousel"></div>
+    <button class="fcar-nav prev" id="fprev" type="button" aria-label="Previous products"><Icon name="left" /></button>
+    <button class="fcar-nav next" id="fnext" type="button" aria-label="Next products"><Icon name="right" /></button>
+  </div>
+  <p class="fcar-count" id="fcount" aria-live="polite"></p>
 </div></section>
 
 <section class="band finish" id="services"><div class="wrap">

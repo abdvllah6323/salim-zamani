@@ -1,5 +1,6 @@
 import { getCategories, listProducts, cleanSearch, isSlug, isSort, PAGE_SIZE, type Category, type Sort } from '../lib/catalog';
 import { el, productCard, skeletonCards } from './ui';
+import { reveal } from './motion';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const chips = $('chips'), grid = $('grid'), count = $('count'), more = $<HTMLButtonElement>('more');
@@ -54,7 +55,9 @@ async function load(reset: boolean) {
     if (my !== seq) return;
     if (reset) grid.replaceChildren();
     total = res.total;
-    grid.append(...res.items.map((p) => productCard(p, catMap)));
+    const cards = res.items.map((p) => productCard(p, catMap));
+    grid.append(...cards);
+    reveal(cards, 60);
     const filtered = Boolean(q || slug);
     if (total === 0) {
       show(filtered ? 'none' : 'empty');

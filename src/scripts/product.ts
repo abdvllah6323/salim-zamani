@@ -2,6 +2,7 @@ import { getProduct, getRelated, getCategories, imageUrl, isUuid, type Product }
 import { waLink } from '../lib/config';
 import { el, naira, productCard, productHref, BASE, icon, toast } from './ui';
 import { addToCart, MAX_QTY } from '../lib/cart';
+import { reveal } from './motion';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const id = new URLSearchParams(location.search).get('id');
@@ -110,6 +111,7 @@ async function load() {
     if (related.length) {
       const map = new Map(cats.map((c) => [c.id, c]));
       $('related-grid').replaceChildren(...related.map((r) => productCard(r, map)));
+      reveal($('related-grid').children, 70);
       $('related').hidden = false;
     }
   } catch {

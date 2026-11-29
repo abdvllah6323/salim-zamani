@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+const b = import.meta.env.BASE_URL;
+---
+<Base title="Featured · Salim Zamani Furnitures" description="Hand-picked pieces from Salim Zamani Furnitures in Kaduna." active="shop">
+  <section class="img-hero slim">
+    <img src={`${b}img/hero-tall.webp`} alt="" fetchpriority="high" />
+    <div class="wrap"><div class="hero-glass">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href={b}>Home</a><span aria-hidden="true">/</span><span>Featured</span></nav>
+      <h1>Featured pieces</h1>
+      <p>Hand-picked favourites from the collection.</p>
+    </div></div>
+  </section>
+  <section class="wrap feat-page">
+    <div class="fgrid" id="fgrid"></div>
+    <div class="state" id="state-empty" hidden>
+      <Icon name="sofa" />
+      <h2>Nothing featured right now</h2>
+      <p>Browse the full collection to see everything that's available.</p>
+      <a class="btn btn-dark" href={`${b}shop/`}>Go to the shop</a>
+    </div>
+    <div class="state" id="state-error" hidden>
+      <Icon name="alert" />
+      <h2>We couldn't load these pieces</h2>
+      <p>Please check your internet connection and try again.</p>
+      <button class="btn btn-dark" id="retry" type="button">Try again</button>
+    </div>
+    <div class="more-wrap"><a class="btn btn-ghost" href={`${b}shop/`}>See the full collection <Icon name="arrow" class="" /></a></div>
+  </section>
+  <script src="../../scripts/featured.ts"></script>
+</Base>
