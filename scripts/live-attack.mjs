@@ -48,6 +48,9 @@ await probe('GraphQL endpoint gone', `${URL}/graphql/v1`, { method: 'POST', body
 await probe('Tracking: random token finds nothing', `${R}/rpc/track_order`, { method: 'POST', body: JSON.stringify({ p_token: 'f'.repeat(64) }) }, (s, b) => (s === 200 && b.trim() === '[]') || s === 404);
 await probe('Tracking: injection attempt finds nothing', `${R}/rpc/track_order`, { method: 'POST', body: JSON.stringify({ p_token: "' or 1=1 --" }) }, (s, b) => (s === 200 && b.trim() === '[]') || s === 404);
 await probe('Tracking: cannot list orders by status', `${R}/orders?select=ref,track_token&status=eq.received`, {}, refused);
+await probe('Admin stats closed to the public', `${R}/rpc/admin_stats`, { method: 'POST', body: '{}' }, refused);
+await probe('Admin status closed to the public', `${R}/rpc/admin_status`, { method: 'POST', body: '{}' }, refused);
+await probe('Admin page not indexed', `${SITE}robots.txt`, { headers: {} }, (s, b) => s === 404 || /Disallow: \/salim-zamani\/admin\//.test(b));
 const FN = `${URL}/functions/v1/place-order`;
 const goodItem = { product_id: fakeUuid, quantity: 1 };
 const cust = { name: 'Probe Test', phone: '08000000000', address: 'probe address', city: 'Kaduna' };

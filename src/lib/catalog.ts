@@ -54,6 +54,7 @@ const toProducts = (rows: unknown): Product[] =>
 
 export function imageUrl(path: string): string {
   if (DEMO && path.startsWith('demo/')) return `${import.meta.env.BASE_URL}img/${path.slice(5)}.webp`;
+  if (DEMO && path.startsWith('demo-blob:')) return path.slice(10);
   return storageUrl(path);
 }
 

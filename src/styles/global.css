@@ -347,6 +347,7 @@ header.nav{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1
 /* toast */
 .toast{position:fixed;left:50%;bottom:24px;z-index:60;display:flex;align-items:center;gap:10px;max-width:min(92vw,420px);padding:12px 18px;border-radius:16px;font-size:15px;color:var(--ink);transform:translate(-50%,140%);opacity:0;transition:transform .4s cubic-bezier(.2,.9,.3,1.2),opacity .3s;background:var(--glass-strong)}
 .toast.show{transform:translate(-50%,0);opacity:1}
+.toast{pointer-events:none}
 .toast .ic{color:var(--gold-ink);flex:none}
 .toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 

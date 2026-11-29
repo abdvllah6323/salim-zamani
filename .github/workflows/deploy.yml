@@ -50,11 +50,13 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci --ignore-scripts
       - run: npm audit --omit=dev --audit-level=high
+      - name: Type-check
+        run: npx astro check
       - run: npm run build
         env: { PUBLIC_DEMO: '', PUBLIC_DEMO_XSS: '' }
       - name: Refuse to ship demo data or inline scripts
         run: |
-          if grep -rlE "Sample:|demo-data|PUBLIC_DEMO" dist; then echo "Demo code leaked into the build"; exit 1; fi
+          if grep -rlE "Sample:|demo-data|admin-demo|PUBLIC_DEMO|local-preview|SZ-XSS" dist; then echo "Demo code leaked into the build"; exit 1; fi
           for f in $(find dist -name '*.html'); do
             grep -q 'http-equiv="content-security-policy"' "$f" || { echo "Missing CSP: $f"; exit 1; }
             if grep -oE '<script[^>]*>[^<]+</script>' "$f" | grep -q .; then echo "Inline script in $f"; exit 1; fi

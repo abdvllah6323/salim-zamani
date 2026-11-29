@@ -1,0 +1,175 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import Icon from '../../components/Icon.astro';
+const b = import.meta.env.BASE_URL;
+const otp = [0, 1, 2, 3, 4, 5];
+---
+<Admin>
+  <!-- Startup: brand + shimmer while the session is checked -->
+  <div class="boot" id="boot">
+    <img src={`${b}img/logo-gold.png`} alt="" width="120" height="79" />
+    <span class="boot-bar"></span>
+  </div>
+
+  <!-- Sign in -->
+  <section class="auth" id="v-login" hidden>
+    <form class="auth-card" id="login-form" novalidate>
+      <img class="auth-logo" src={`${b}img/logo-gold.png`} alt="Salim Zamani Furnitures" width="96" height="63" />
+      <h1>Welcome back</h1>
+      <p class="auth-sub">Sign in to manage your shop.</p>
+      <div class="a-field"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" inputmode="email" required maxlength="254" /></div>
+      <div class="a-field">
+        <label for="l-pass">Password</label>
+        <div class="pass"><input id="l-pass" type="password" autocomplete="current-password" required maxlength="200" />
+          <button type="button" class="pass-eye" id="l-eye" aria-label="Show password"><Icon name="eye" /></button></div>
+      </div>
+      <p class="a-err" id="login-err" role="alert"></p>
+      <button class="a-btn gold wide" type="submit" id="login-btn"><span>Sign in</span></button>
+      <p class="auth-foot"><Icon name="lock" /> Protected with two-step verification</p>
+    </form>
+  </section>
+
+  <!-- First-time 2FA setup -->
+  <section class="auth" id="v-enrol" hidden>
+    <div class="auth-card wide-card">
+      <span class="auth-icon"><Icon name="shield" /></span>
+      <h1>Protect your shop</h1>
+      <p class="auth-sub">One-time setup. Even if someone learns your password, they can't get in without your phone.</p>
+      <ol class="enrol-steps">
+        <li><b>Install an authenticator app</b><span>Google Authenticator or Microsoft Authenticator, free on Play Store / App Store.</span></li>
+        <li><b>Add this account</b><span>In the app, tap <b>+</b> then <b>Scan a QR code</b>. If you're on this same phone, choose <b>Enter a setup key</b> and use the key below.</span>
+          <div class="qr-wrap"><img id="qr" alt="QR code for your authenticator app" width="176" height="176" /></div>
+          <div class="key-row"><code id="secret">••••</code><button type="button" class="a-icon" id="copy-secret" aria-label="Copy setup key"><Icon name="copy" /></button></div>
+        </li>
+        <li><b>Type the 6-digit code the app shows</b>
+          <div class="otp" data-otp="enrol">{otp.map((i) => <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label={`Digit ${i + 1}`} />)}</div>
+        </li>
+      </ol>
+      <p class="a-err" id="enrol-err" role="alert"></p>
+      <button class="a-btn gold wide" id="enrol-btn" type="button"><span>Turn on protection</span></button>
+      <button class="a-link" id="enrol-cancel" type="button">Use a different account</button>
+    </div>
+  </section>
+
+  <!-- 2FA code -->
+  <section class="auth" id="v-otp" hidden>
+    <div class="auth-card">
+      <span class="auth-icon"><Icon name="device" /></span>
+      <h1>Enter your code</h1>
+      <p class="auth-sub">Open your authenticator app and type the 6-digit code for Salim Zamani.</p>
+      <div class="otp" data-otp="login">{otp.map((i) => <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label={`Digit ${i + 1}`} />)}</div>
+      <p class="a-err" id="otp-err" role="alert"></p>
+      <button class="a-btn gold wide" id="otp-btn" type="button"><span>Verify</span></button>
+      <button class="a-link" id="otp-cancel" type="button">Use a different account</button>
+    </div>
+  </section>
+
+  <!-- Signed in but not an admin -->
+  <section class="auth" id="v-denied" hidden>
+    <div class="auth-card">
+      <span class="auth-icon warn"><Icon name="alert" /></span>
+      <h1>No access</h1>
+      <p class="auth-sub" id="denied-msg">This account can't manage the shop.</p>
+      <button class="a-btn wide" id="denied-out" type="button">Sign out</button>
+    </div>
+  </section>
+
+  <!-- The dashboard -->
+  <div class="app" id="app" hidden>
+    <aside class="side">
+      <img class="side-logo" src={`${b}img/logo-gold.png`} alt="Salim Zamani Furnitures" width="88" height="58" />
+      <nav class="tabs" aria-label="Dashboard">
+        <button class="tab" data-tab="orders" aria-current="page"><Icon name="box" /><span>Orders</span><i class="tab-badge" id="badge-orders" hidden></i></button>
+        <button class="tab" data-tab="products"><Icon name="sofa" /><span>Products</span></button>
+        <button class="tab" data-tab="featured"><Icon name="star" /><span>Featured</span></button>
+        <button class="tab" data-tab="settings"><Icon name="gear" /><span>Account</span></button>
+      </nav>
+      <a class="side-site" href={b} target="_blank" rel="noopener"><Icon name="arrow" /> View website</a>
+    </aside>
+
+    <main class="main">
+      <header class="topline">
+        <div>
+          <p class="hello" id="hello">Welcome</p>
+          <p class="today" id="today"></p>
+        </div>
+        <span class="session" id="session" title="You'll be asked to sign in again after this time"><Icon name="lock" /><span id="session-txt"></span></span>
+      </header>
+
+      <!-- ORDERS -->
+      <section class="view" id="t-orders">
+        <div class="kpis" id="kpis">
+          <button class="kpi k-new" data-jump="received"><span class="kpi-ic"><Icon name="bell" /></span><b id="k-new"><i class="sk-line w40"></i></b><span>Need your decision</span></button>
+          <button class="kpi k-go" data-jump="approved"><span class="kpi-ic"><Icon name="truck" /></span><b id="k-go"><i class="sk-line w40"></i></b><span>To deliver</span></button>
+          <div class="kpi k-done"><span class="kpi-ic"><Icon name="check2" /></span><b id="k-done"><i class="sk-line w40"></i></b><span>Delivered this month</span></div>
+          <div class="kpi k-rev"><span class="kpi-ic"><Icon name="naira" /></span><b id="k-rev"><i class="sk-line w80"></i></b><span>Sales this month</span></div>
+        </div>
+        <div class="seg" id="order-filter" role="tablist" aria-label="Filter orders">
+          <button role="tab" data-f="received" aria-selected="true">New</button>
+          <button role="tab" data-f="approved" aria-selected="false">To deliver</button>
+          <button role="tab" data-f="delivered" aria-selected="false">Delivered</button>
+          <button role="tab" data-f="cancelled" aria-selected="false">Cancelled</button>
+          <button role="tab" data-f="all" aria-selected="false">All</button>
+        </div>
+        <ul class="olist" id="olist" aria-live="polite">
+          <li class="ocard sk"><span class="sk-line w40"></span><span class="sk-line w80"></span><span class="sk-line w30"></span></li>
+          <li class="ocard sk"><span class="sk-line w40"></span><span class="sk-line w80"></span><span class="sk-line w30"></span></li>
+          <li class="ocard sk"><span class="sk-line w40"></span><span class="sk-line w80"></span><span class="sk-line w30"></span></li>
+        </ul>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section class="view" id="t-products" hidden>
+        <div class="bar">
+          <label class="a-search"><Icon name="search" /><span class="sr-only">Search products</span><input id="p-q" type="search" placeholder="Search your products" maxlength="60" autocomplete="off" /></label>
+          <button class="a-btn gold" id="p-new" type="button"><Icon name="plus" /><span>Add product</span></button>
+        </div>
+        <div class="seg" id="p-filter" role="tablist" aria-label="Filter products">
+          <button role="tab" data-f="live" aria-selected="true">In shop <i id="c-live"></i></button>
+          <button role="tab" data-f="hidden" aria-selected="false">Hidden <i id="c-hidden"></i></button>
+          <button role="tab" data-f="archived" aria-selected="false">Archived <i id="c-archived"></i></button>
+        </div>
+        <ul class="plist" id="plist">
+          <li class="prow sk"><span class="prow-ph"></span><span class="sk-line w80"></span></li>
+          <li class="prow sk"><span class="prow-ph"></span><span class="sk-line w80"></span></li>
+          <li class="prow sk"><span class="prow-ph"></span><span class="sk-line w80"></span></li>
+        </ul>
+      </section>
+
+      <!-- FEATURED -->
+      <section class="view" id="t-featured" hidden>
+        <div class="intro">
+          <h2>Featured on the homepage</h2>
+          <p>These appear in the big carousel on the homepage, in this order. Star a product in <b>Products</b> to add it here.</p>
+        </div>
+        <ol class="flist" id="flist"></ol>
+        <p class="empty-note" id="f-empty" hidden>Nothing featured yet, so the homepage section is hidden. Tap the ☆ on any product to feature it.</p>
+      </section>
+
+      <!-- ACCOUNT -->
+      <section class="view" id="t-settings" hidden>
+        <div class="card-a">
+          <h2>Your account</h2>
+          <p class="muted" id="acct-email"></p>
+          <p class="muted" id="acct-session"></p>
+        </div>
+        <div class="card-a">
+          <h2>Two-step verification</h2>
+          <p class="muted">Devices that can give you sign-in codes. Add a second one as a backup in case you lose your phone.</p>
+          <ul class="devs" id="devs"></ul>
+          <button class="a-btn" id="add-device" type="button"><Icon name="plus" /><span>Add a backup device</span></button>
+        </div>
+        <div class="card-a">
+          <h2>Sign out</h2>
+          <div class="row-btns">
+            <button class="a-btn" id="out" type="button"><Icon name="logout" /><span>Sign out</span></button>
+            <button class="a-btn danger" id="out-all" type="button"><Icon name="lock" /><span>Sign out on all devices</span></button>
+          </div>
+          <p class="muted small">Lost your phone? Use "Sign out on all devices" from any other device straight away.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../scripts/admin/main.ts"></script>
+</Admin>

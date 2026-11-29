@@ -2,6 +2,7 @@
 # Run: psql -f supabase/tests/stub.sql, then every file in supabase/migrations in order, then python3 supabase/tests/attack.py
 import subprocess, json, sys
 A='aaaaaaaa-0000-0000-0000-000000000001'; N='bbbbbbbb-0000-0000-0000-000000000002'
+S_NEW='cccccccc-0000-0000-0000-000000000001'; S_OLD='cccccccc-0000-0000-0000-000000000002'; S_N='cccccccc-0000-0000-0000-000000000003'
 P1='11111111-1111-1111-1111-111111111111'; P2='22222222-2222-2222-2222-222222222222'; P3='33333333-3333-3333-3333-333333333333'
 def run(role, claims, sql):
     pre = f"set role {role}; select set_config('request.jwt.claims', '{json.dumps(claims)}', false);" if role!='postgres' else ''
@@ -9,15 +10,17 @@ def run(role, claims, sql):
     out=[l for l in r.stdout.strip().splitlines() if l and l!='SET']
     return r.returncode==0, (out[-1] if out else ''), r.stderr.strip().splitlines()[-1] if r.stderr.strip() else ''
 setup=f"""
-delete from public.order_items; delete from public.orders; delete from public.products; delete from private.admins; delete from auth.users;
+delete from public.order_items; delete from public.orders; delete from public.products; delete from private.admins; delete from auth.sessions; delete from auth.users;
 insert into auth.users values ('{A}','owner@x.com'),('{N}','random@x.com');
 insert into private.admins(user_id) values ('{A}');
+insert into auth.sessions values ('{S_NEW}','{A}',now() - interval '11 hours'),('{S_OLD}','{A}',now() - interval '13 hours'),('{S_N}','{N}',now());
 insert into public.products(id,name,price_ngn,is_published) values ('{P1}','Mustard Sofa',450000,true),('{P2}','Hidden Bed',300000,false);
 insert into public.products(id,name,price_ngn,archived_at) values ('{P3}','Old Chair',100000,now());
 """
 ok,_,e=run('postgres',{},setup); assert ok,e
-ANON=('anon',{'role':'anon'}); USER=('authenticated',{'sub':N,'role':'authenticated','aal':'aal2'})
-ADM1=('authenticated',{'sub':A,'role':'authenticated','aal':'aal1'}); ADM2=('authenticated',{'sub':A,'role':'authenticated','aal':'aal2'})
+ANON=('anon',{'role':'anon'}); USER=('authenticated',{'sub':N,'role':'authenticated','aal':'aal2','session_id':S_N})
+ADM1=('authenticated',{'sub':A,'role':'authenticated','aal':'aal1','session_id':S_NEW}); ADM2=('authenticated',{'sub':A,'role':'authenticated','aal':'aal2','session_id':S_NEW})
+ADM_OLD=('authenticated',{'sub':A,'role':'authenticated','aal':'aal2','session_id':S_OLD}); ADM_FORGED=('authenticated',{'sub':A,'role':'authenticated','aal':'aal2','session_id':S_N}); ADM_NOSESS=('authenticated',{'sub':A,'role':'authenticated','aal':'aal2'})
 SVC=('service_role',{'role':'service_role'})
 cust=lambda phone='08031234567': json.dumps({'name':'Ada Obi','phone':phone,'address':'12 Ahmadu Bello Way','city':'Kaduna'})
 items=lambda *it: json.dumps([{'product_id':p,'quantity':q} for p,q in it])
@@ -46,6 +49,15 @@ T=[
  ('admin without 2FA sees no orders', ADM1, "select count(*) from public.orders", 'rows','0'),
  ('admin without 2FA cannot add product', ADM1, "insert into public.products(name,price_ngn) values ('Sofa',1)", 'deny',None),
  ('admin without 2FA sees no hidden products', ADM1, "select count(*) from public.products", 'rows','1'),
+ ('admin session older than 12h sees no orders', ADM_OLD, "select count(*) from public.orders", 'rows','0'),
+ ('admin session older than 12h cannot change prices', ADM_OLD, "with u as (update public.products set price_ngn=1 returning 1) select count(*) from u", 'rows','0'),
+ ('admin token with someone else\'s session refused', ADM_FORGED, "select count(*) from public.orders", 'rows','0'),
+ ('admin token with no session refused', ADM_NOSESS, "insert into public.products(name,price_ngn) values ('Sofa',1)", 'deny',None),
+ ('expired admin cannot read stats', ADM_OLD, "select * from public.admin_stats()", 'deny',None),
+ ('random user cannot read stats', USER, "select * from public.admin_stats()", 'deny',None),
+ ('anon cannot call admin_status', ANON, "select * from public.admin_status()", 'deny',None),
+ ('expired admin status says not admin', ADM_OLD, "select is_admin::text from public.admin_status()", 'rows','false'),
+ ('admin status shows expiry', ADM2, "select (is_admin and session_expires_at > now() and session_expires_at < now() + interval '2 hours')::text from public.admin_status()", 'rows','true'),
  # service role creates orders
  ('order: unpublished product rejected', SVC, po(cust(),items((P2,1))), 'deny',None),
  ('order: archived product rejected', SVC, po(cust(),items((P3,1))), 'deny',None),
@@ -65,6 +77,7 @@ T=[
  ('order: 6th from same connection blocked', SVC, f"select order_ref from public.place_order('{cust('08099991009')}'::jsonb,'{items((P1,1))}'::jsonb,'{'a'*64}')", 'deny',None),
  ('anon cannot call 3-arg place_order', ANON, f"select order_ref from public.place_order('{cust()}'::jsonb,'{items((P1,1))}'::jsonb,'{'b'*64}')", 'deny',None),
  # real admin
+ ('admin stats work', ADM2, "select (new_orders + to_deliver >= 0)::text from public.admin_stats()", 'rows','true'),
  ('admin with 2FA sees orders', ADM2, "select count(*) from public.orders", 'rows','9'),
  ('admin sees hidden products', ADM2, "select count(*) from public.products", 'rows','3'),
  ('new orders start as received', ('postgres',{}), "select string_agg(distinct status, ',') from public.orders", 'rows','received'),

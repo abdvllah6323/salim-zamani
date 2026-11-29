@@ -108,16 +108,16 @@ async function emailOwner(ref: string, total: number, items: any[], c: Customer)
   const key = env('RESEND_API_KEY'), to = env('OWNER_EMAIL');
   if (!key || !to) return;
   const rows = items.map((i) =>
-    `<tr><td style="padding:6px 0">${esc(String(i.quantity))} × ${esc(String(i.name))}</td><td style="padding:6px 0;text-align:right">${esc(naira(Number(i.line_total_ngn)))}</td></tr>`).join('');
-  const html = `<div style="font-family:Arial,sans-serif;max-width:560px;color:#1f1814">
-<h2 style="margin:0 0 4px">New website order ${esc(ref)}</h2>
-<p style="margin:0 0 16px;color:#6d6056">Payment has not been taken. Contact the customer to confirm price, payment and delivery.</p>
-<table style="width:100%;border-collapse:collapse;border-top:1px solid #e2d4c3;border-bottom:1px solid #e2d4c3">${rows}
-<tr><td style="padding:10px 0;font-weight:bold">Total</td><td style="padding:10px 0;text-align:right;font-weight:bold">${esc(naira(total))}</td></tr></table>
-<h3 style="margin:20px 0 6px">Customer</h3>
-<p style="margin:0;line-height:1.6">${esc(c.name)}<br>${esc(c.phone)}${c.email ? '<br>' + esc(c.email) : ''}<br>${esc(c.address)}, ${esc(c.city)}</p>
-${c.note ? `<h3 style="margin:20px 0 6px">Note</h3><p style="margin:0;white-space:pre-line">${esc(c.note)}</p>` : ''}
-<p style="margin:24px 0 0"><a href="${ADMIN_URL}" style="background:#1c1612;color:#f7f1e9;padding:10px 18px;border-radius:999px;text-decoration:none">Open the dashboard</a></p></div>`;
+    `<tr><td style="padding:10px 0;border-bottom:1px solid #eee3d6"><div style="font-weight:bold;word-break:break-word">${esc(String(i.name))}</div><div style="color:#6d6056;font-size:14px">${esc(String(i.quantity))} × ${esc(naira(Number(i.unit_price_ngn)))} = <b style="color:#1f1814">${esc(naira(Number(i.line_total_ngn)))}</b></div></td></tr>`).join('');
+  const html = `<div style="font-family:Arial,sans-serif;max-width:560px;color:#1f1814;font-size:16px;line-height:1.5">
+<h2 style="margin:0 0 4px;font-size:20px;word-break:break-word">New website order ${esc(ref)}</h2>
+<p style="margin:0 0 16px;color:#6d6056">Payment has not been taken. Open the dashboard to approve or reject it, then contact the customer.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;border-collapse:collapse;border-top:1px solid #e2d4c3">${rows}</table>
+<p style="margin:12px 0 0;font-size:18px"><b>Total: ${esc(naira(total))}</b></p>
+<h3 style="margin:20px 0 6px;font-size:16px">Customer</h3>
+<p style="margin:0;word-break:break-word">${esc(c.name)}<br><a href="tel:${esc(c.phone.replace(/[^0-9+]/g, ''))}" style="color:#8e6234">${esc(c.phone)}</a>${c.email ? '<br>' + esc(c.email) : ''}<br>${esc(c.address)}, ${esc(c.city)}</p>
+${c.note ? `<h3 style="margin:20px 0 6px;font-size:16px">Note</h3><p style="margin:0;white-space:pre-line;word-break:break-word">${esc(c.note)}</p>` : ''}
+<p style="margin:24px 0 0"><a href="${ADMIN_URL}" style="display:inline-block;background:#1c1612;color:#f7f1e9;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Open the dashboard</a></p></div>`;
   const text = `New website order ${ref}\n\n${items.map((i) => `${i.quantity} x ${i.name} - ${naira(Number(i.line_total_ngn))}`).join('\n')}\nTotal: ${naira(total)}\n\n${c.name}\n${c.phone}\n${c.email}\n${c.address}, ${c.city}\n${c.note ? '\nNote: ' + c.note : ''}\n\nPayment has not been taken.`;
   try {
     const r = await fetch('https://api.resend.com/emails', {
