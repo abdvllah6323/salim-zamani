@@ -23,15 +23,16 @@ const b = import.meta.env.BASE_URL;
           <span class="sr-only">Search furniture</span>
           <input type="search" id="q" maxlength="60" placeholder="Search furniture" autocomplete="off" enterkeyhint="search" />
         </label>
-        <label class="sort">
-          <span class="sr-only">Sort by</span>
-          <select id="sort">
-            <option value="newest">Newest first</option>
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
-          </select>
-          <Icon name="chevron" />
-        </label>
+        <div class="dd" id="sortdd">
+          <button class="dd-btn" id="sort" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sort-list">
+            <span class="dd-label"><span class="dd-k">Sort</span><span id="sort-label">Newest first</span></span><Icon name="chevron" />
+          </button>
+          <ul class="dd-menu" id="sort-list" role="listbox" tabindex="-1" aria-label="Sort by">
+            <li role="option" id="opt-newest" data-value="newest" aria-selected="true"><span>Newest first</span><Icon name="check2" /></li>
+            <li role="option" id="opt-price-asc" data-value="price-asc" aria-selected="false"><span>Price: low to high</span><Icon name="check2" /></li>
+            <li role="option" id="opt-price-desc" data-value="price-desc" aria-selected="false"><span>Price: high to low</span><Icon name="check2" /></li>
+          </ul>
+        </div>
       </div>
     </div>
 

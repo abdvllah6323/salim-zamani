@@ -28,10 +28,11 @@ const links = [
     </nav>
     <div class="tools">
       <a class="iconbtn" href={`${b}shop/`} aria-label="Cart"><Icon name="cart" /><span class="count" data-cart-count>0</span></a>
-      <button class="iconbtn menu" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><Icon name="menu" /></button>
+      <button class="iconbtn menu" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></button>
     </div>
   </div>
   <nav class="drawer" id="drawer" aria-label="Mobile">
-    {links.map(([, label, href]) => <a href={href}>{label}</a>)}
+    {links.map(([k, label, href]) => <a class={k === active ? 'on' : undefined} href={href}><span>{label}</span><Icon name="right" /></a>)}
   </nav>
 </header>
+<div class="scrim" id="scrim" aria-hidden="true"></div>

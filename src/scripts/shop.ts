@@ -3,7 +3,7 @@ import { el, productCard, skeletonCards } from './ui';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const chips = $('chips'), grid = $('grid'), count = $('count'), more = $<HTMLButtonElement>('more');
-const qInput = $<HTMLInputElement>('q'), sortSel = $<HTMLSelectElement>('sort');
+const qInput = $<HTMLInputElement>('q');
 const states = { empty: $('state-empty'), none: $('state-none'), error: $('state-error') };
 
 const params = new URLSearchParams(location.search);
@@ -17,7 +17,6 @@ let total = 0;
 let seq = 0; // ignore out-of-date responses
 
 qInput.value = q;
-sortSel.value = sort;
 
 function syncUrl() {
   const p = new URLSearchParams();
@@ -75,7 +74,6 @@ qInput.addEventListener('input', () => {
   clearTimeout(t);
   t = window.setTimeout(() => { const v = cleanSearch(qInput.value); if (v !== q) { q = v; load(true); } }, 350);
 });
-sortSel.addEventListener('change', () => { sort = isSort(sortSel.value) ? sortSel.value : 'newest'; load(true); });
 more.addEventListener('click', () => { page++; load(false); });
 $('retry').addEventListener('click', () => init());
 $('clear').addEventListener('click', () => { slug = ''; q = ''; qInput.value = ''; renderChips(); load(true); });
@@ -95,3 +93,53 @@ async function init() {
   }
 }
 init();
+
+// Sort dropdown: a listbox that unfolds from its button and scrolls with the page.
+{
+  const dd = $('sortdd'), btn = $<HTMLButtonElement>('sort'), list = $<HTMLUListElement>('sort-list'), label = $('sort-label');
+  const opts = [...list.querySelectorAll<HTMLLIElement>('[role="option"]')];
+  let active = 0;
+  const paintSel = () => {
+    opts.forEach((o) => o.setAttribute('aria-selected', String(o.dataset.value === sort)));
+    label.textContent = opts.find((o) => o.dataset.value === sort)?.textContent?.trim() ?? 'Newest first';
+  };
+  const setActive = (i: number) => {
+    active = (i + opts.length) % opts.length;
+    opts.forEach((o, k) => o.classList.toggle('active', k === active));
+    list.setAttribute('aria-activedescendant', opts[active].id);
+  };
+  const open = () => {
+    dd.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    setActive(Math.max(0, opts.findIndex((o) => o.dataset.value === sort)));
+    list.focus({ preventScroll: true });
+  };
+  const close = (focusBtn = true) => {
+    if (!dd.classList.contains('open')) return;
+    dd.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+    if (focusBtn) btn.focus({ preventScroll: true });
+  };
+  const choose = (i: number) => {
+    const v = opts[i]?.dataset.value;
+    if (isSort(v) && v !== sort) { sort = v; paintSel(); load(true); }
+    close();
+  };
+  btn.addEventListener('click', () => (dd.classList.contains('open') ? close() : open()));
+  btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
+  opts.forEach((o, i) => {
+    o.addEventListener('click', () => choose(i));
+    o.addEventListener('pointermove', () => setActive(i));
+  });
+  list.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); setActive(0); }
+    else if (e.key === 'End') { e.preventDefault(); setActive(opts.length - 1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(active); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'Tab') close(false);
+  });
+  document.addEventListener('pointerdown', (e) => { if (!dd.contains(e.target as Node)) close(false); });
+  paintSel();
+}

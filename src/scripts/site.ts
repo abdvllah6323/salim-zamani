@@ -2,16 +2,25 @@ import { cartCount } from '../lib/cart';
 import { getFeatured, getCategories } from '../lib/catalog';
 import { productCard } from './ui';
 
-// Mobile menu
+// Mobile menu: folds down over the page
 const btn = document.getElementById('menuBtn');
 const drawer = document.getElementById('drawer');
-if (btn && drawer) {
-  btn.addEventListener('click', () => {
-    const open = drawer.classList.toggle('open');
+const scrim = document.getElementById('scrim');
+if (btn && drawer && scrim) {
+  const setOpen = (open: boolean) => {
+    drawer.classList.toggle('open', open);
+    scrim.classList.toggle('open', open);
+    btn.classList.toggle('x', open);
     btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+  btn.addEventListener('click', () => setOpen(!drawer.classList.contains('open')));
+  scrim.addEventListener('click', () => setOpen(false));
+  drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer.classList.contains('open')) { setOpen(false); btn.focus(); }
   });
-  drawer.querySelectorAll('a').forEach((a) =>
-    a.addEventListener('click', () => { drawer.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }));
+  matchMedia('(min-width: 961px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
 }
 
 // Featured products: rendered only when the owner has picked some.

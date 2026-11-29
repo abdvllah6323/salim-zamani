@@ -392,3 +392,88 @@ header.nav{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1
 .cat.more>span{background:rgba(255,248,240,.12);border-color:rgba(255,255,255,.2);color:var(--cream)}
 .cat.more .ph{padding-bottom:70px}
 .cat .ph{border-radius:20px}
+
+/* ---------- refinements ---------- */
+/* category tiles: editorial caption on a soft photo fade, no boxes */
+.cat .ph{position:relative}
+.cat .ph::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(180deg,transparent,rgba(18,12,8,.74));pointer-events:none;transition:height .4s}
+.cat:hover .ph::after{height:72%}
+.cat>span{left:16px;right:16px;bottom:16px;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;text-align:left;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;font:500 20px/1.15 "Playfair Display",Georgia,serif;color:#fff8ef;text-shadow:0 1px 14px rgba(0,0,0,.35)}
+.cat>span::after{content:"→";flex:none;font:400 18px/1 "DM Sans",sans-serif;opacity:.85;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.cat:hover>span{transform:none;color:#fff}
+.cat:hover>span::after{transform:translateX(5px)}
+.cat.more>span{background:none;border:0;color:var(--cream)}
+.cat.more .ph::after{display:none}
+.cat.more .ph{padding-bottom:64px}
+
+/* animated burger that turns into an X */
+.burger{position:relative;display:block;width:22px;height:16px}
+.burger i{position:absolute;left:0;width:100%;height:1.8px;border-radius:2px;background:currentColor;transition:top .3s cubic-bezier(.2,.8,.2,1),transform .3s cubic-bezier(.2,.8,.2,1) .05s,opacity .2s}
+.burger i:nth-child(1){top:0}.burger i:nth-child(2){top:7px}.burger i:nth-child(3){top:14px}
+.menu.x .burger i:nth-child(1){top:7px;transform:rotate(45deg)}
+.menu.x .burger i:nth-child(2){opacity:0;transform:scaleX(.2)}
+.menu.x .burger i:nth-child(3){top:7px;transform:rotate(-45deg)}
+
+/* menu folds down over the page instead of pushing it */
+.drawer{display:block;position:absolute;left:0;right:0;top:100%;padding:6px max(4vw,16px) 22px;border-top:0;
+ background:light-dark(rgba(250,244,236,.95),rgba(24,19,15,.95));border-bottom:1px solid var(--glass-edge);border-radius:0 0 26px 26px;
+ box-shadow:0 30px 40px -22px rgba(20,14,10,.45);clip-path:inset(0 0 100% 0);visibility:hidden;
+ transition:clip-path .42s cubic-bezier(.2,.8,.2,1),visibility 0s linear .42s}
+.drawer.open{clip-path:inset(0 0 -80px 0);visibility:visible;transition:clip-path .42s cubic-bezier(.2,.8,.2,1)}
+.drawer a{display:flex;align-items:center;justify-content:space-between;padding:16px 4px;font-size:18px;border-bottom:1px solid var(--line);opacity:0;transform:translateY(-10px);transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1),color .2s}
+.drawer a:last-child{border-bottom:0}
+.drawer a .ic{width:18px;height:18px;opacity:.45;transition:transform .3s,opacity .3s}
+.drawer a:hover .ic,.drawer a.on .ic{opacity:1;transform:translateX(3px)}
+.drawer a.on{color:var(--gold-ink)}
+.drawer.open a{opacity:1;transform:none}
+.drawer.open a:nth-child(1){transition-delay:.06s}.drawer.open a:nth-child(2){transition-delay:.1s}
+.drawer.open a:nth-child(3){transition-delay:.14s}.drawer.open a:nth-child(4){transition-delay:.18s}
+.drawer.open a:nth-child(5){transition-delay:.22s}
+.scrim{position:fixed;inset:0;z-index:15;background:rgba(20,14,10,.3);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .35s}
+.scrim.open{opacity:1;pointer-events:auto}
+@media(min-width:961px){.drawer,.scrim{display:none}}
+
+/* sort dropdown: unfolds from its button and scrolls with the page */
+.dd{position:relative;flex:none}
+.dd-btn{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px 0 18px;border-radius:999px;border:1px solid var(--glass-edge);background:var(--glass-strong);color:var(--ink);font:16px "DM Sans",sans-serif;cursor:pointer;white-space:nowrap;transition:border-color .2s}
+.dd-btn:hover,.dd.open .dd-btn{border-color:var(--gold)}
+.dd-k{color:var(--muted);font-size:13px;margin-right:6px}
+.dd-btn .ic{width:18px;height:18px;color:var(--muted);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.dd.open .dd-btn .ic{transform:rotate(180deg)}
+.dd-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:30;min-width:250px;margin:0;padding:8px;list-style:none;border-radius:20px;
+ background:light-dark(rgba(255,251,246,.97),rgba(32,26,21,.97));border:1px solid var(--glass-edge);box-shadow:0 28px 50px -18px rgba(20,14,10,.5),inset 0 1px 0 rgba(255,255,255,.4);
+ transform-origin:top right;opacity:0;transform:translateY(-8px) scale(.97);clip-path:inset(0 0 100% 0 round 20px);visibility:hidden;
+ transition:clip-path .34s cubic-bezier(.2,.8,.2,1),transform .34s cubic-bezier(.2,.8,.2,1),opacity .22s,visibility 0s linear .34s}
+.dd.open .dd-menu{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 20px);visibility:visible;transition-delay:0s}
+.dd-menu:focus{outline:none}
+.dd-menu li{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:0 14px;border-radius:13px;cursor:pointer;font-size:15px;transition:background .15s}
+.dd-menu li.active{background:light-dark(rgba(184,134,78,.13),rgba(214,167,109,.14))}
+.dd-menu li .ic{width:18px;height:18px;color:var(--gold-ink);opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s}
+.dd-menu li[aria-selected="true"]{font-weight:600}
+.dd-menu li[aria-selected="true"] .ic{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.drawer,.drawer a,.dd-menu,.burger i,.scrim{transition:none!important}}
+@media(max-width:600px){
+ .dd-k{display:none}
+ .dd-btn{padding:0 12px 0 16px;font-size:15px}
+ .dd-menu{min-width:230px}
+ .cat>span{left:12px;right:12px;bottom:12px;font-size:17px}
+}
+@media(max-width:600px){
+ .head{flex-wrap:nowrap}
+ .head::after{display:none}
+ .head h2{font-size:28px;flex:1}
+ .head .more{min-height:40px;padding:0 14px;font-size:14px;gap:6px}
+ .head .more svg{width:16px;height:16px}
+}
+
+/* no blue tap box on phones; a gentle press instead. Keyboard users keep a visible focus ring. */
+*{-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none}
+a,button,[role="option"],summary{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.iconbtn,.soc a,.addbtn,.g-nav,.qty button,.chip,.dd-btn,.btn,.cat,.pcard-link{transition-property:transform,background,border-color,box-shadow,color,opacity;transition-duration:.18s}
+.iconbtn:active,.soc a:active,.qty button:active,.g-nav:active{transform:scale(.88)}
+.chip:active,.dd-btn:active,.btn:active{transform:scale(.97)}
+@media(hover:hover){.iconbtn:hover{background:light-dark(rgba(28,22,18,.06),rgba(255,240,220,.08))}}
+
+/* dark buttons stay visible in dark mode */
+.btn-dark{background:light-dark(#1c1612,#c89a62);color:light-dark(#f7f1e9,#1c1612)}
