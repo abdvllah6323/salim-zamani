@@ -1,5 +1,6 @@
 // DOM helpers. Data is only ever set with textContent / properties, never innerHTML.
 import { imageUrl, type Category, type Product } from '../lib/catalog';
+import { addToCart } from '../lib/cart';
 
 export const BASE = import.meta.env.BASE_URL;
 export const naira = (n: number) =>
@@ -29,31 +30,66 @@ export function icon(name: string, cls = 'ic') {
 export const productHref = (id: string) => `${BASE}product/?id=${encodeURIComponent(id)}`;
 
 export function productCard(p: Product, cats?: Map<number, Category>) {
-  const a = el('a', 'pcard', null, { href: productHref(p.id) });
+  const card = el('article', 'pcard');
+  const link = el('a', 'pcard-link', null, { href: productHref(p.id), 'aria-label': p.name });
   const ph = el('div', 'pcard-ph');
   if (p.images[0]) {
     const img = el('img');
     img.src = imageUrl(p.images[0]);
-    img.alt = p.name;
+    img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';
     ph.append(img);
   } else {
     ph.append(icon('sofa', 'ic pcard-noimg'));
   }
-  const bd = el('div', 'pcard-bd');
+  link.append(ph);
+  card.append(link);
   const cat = p.category_id != null ? cats?.get(p.category_id)?.name : undefined;
-  if (cat) bd.append(el('span', 'pcard-cat', cat));
-  bd.append(el('h3', null, p.name), el('span', 'pcard-price', naira(p.price_ngn)));
-  a.append(ph, bd);
-  return a;
+  if (cat) card.append(el('span', 'pcard-cat glass', cat));
+  const info = el('div', 'pcard-info glass');
+  const txt = el('div', 'pcard-txt');
+  txt.append(el('h3', null, p.name), el('span', 'pcard-price', naira(p.price_ngn)));
+  info.append(txt, addButton(p));
+  card.append(info);
+  return card;
+}
+
+/** Round cart-with-plus button. */
+export function addButton(p: Product, qty: () => number = () => 1) {
+  const b = el('button', 'addbtn', null, { type: 'button', 'aria-label': `Add ${p.name} to cart` });
+  b.append(icon('cartplus'));
+  b.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!addToCart(p.id, qty())) { toast('Your cart is full (20 different pieces). Place this order first.'); return; }
+    b.classList.add('done');
+    b.replaceChildren(icon('check'));
+    toast(`Added to cart: ${p.name}`);
+    setTimeout(() => { b.classList.remove('done'); b.replaceChildren(icon('cartplus')); }, 1400);
+  });
+  return b;
+}
+
+let toastTimer: number | undefined;
+export function toast(message: string) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = el('div', 'toast glass', null, { id: 'toast', role: 'status', 'aria-live': 'polite' });
+    document.body.append(t);
+  }
+  t.replaceChildren(icon('check'), el('span', null, message));
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => t!.classList.remove('show'), 2600);
 }
 
 export function skeletonCards(n: number) {
   return Array.from({ length: n }, () => {
     const d = el('div', 'pcard sk', null, { 'aria-hidden': 'true' });
-    d.append(el('div', 'pcard-ph'), el('div', 'pcard-bd'));
-    (d.lastChild as HTMLElement).append(el('span', 'sk-line w40'), el('span', 'sk-line w80'), el('span', 'sk-line w30'));
+    const info = el('div', 'pcard-info glass');
+    info.append(el('span', 'sk-line w80'), el('span', 'sk-line w40'));
+    d.append(el('div', 'pcard-ph'), info);
     return d;
   });
 }

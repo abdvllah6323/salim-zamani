@@ -22,13 +22,21 @@ const b = import.meta.env.BASE_URL;
         <div class="g-thumbs" id="thumbs"></div>
       </div>
 
-      <div class="pdp-info">
-        <span class="pcard-cat" id="cat"><span class="sk-line w30"></span></span>
+      <div class="pdp-info glass">
+        <span class="pdp-cat" id="cat"><span class="sk-line w30"></span></span>
         <h1 id="name"><span class="sk-line w80 tall"></span></h1>
         <p class="pdp-price" id="price"><span class="sk-line w40"></span></p>
         <div class="pdp-desc" id="desc"><span class="sk-line w80"></span><span class="sk-line w80"></span><span class="sk-line w40"></span></div>
         <div class="pdp-actions">
-          <a class="btn btn-dark btn-wide" id="ask" href="#" rel="noopener noreferrer" target="_blank"><Icon name="chat" class="" /> Ask about this piece on WhatsApp</a>
+          <div class="buy-row">
+            <div class="qty" role="group" aria-label="Quantity">
+              <button type="button" id="qty-down" aria-label="Decrease quantity"><Icon name="minus" /></button>
+              <output id="qty" aria-live="polite">1</output>
+              <button type="button" id="qty-up" aria-label="Increase quantity"><Icon name="plus" /></button>
+            </div>
+            <button class="btn btn-add" id="add" type="button" disabled><Icon name="cartplus" /> <span>Add to cart</span></button>
+          </div>
+          <a class="btn btn-soft" id="ask" href="#" rel="noopener noreferrer" target="_blank"><Icon name="chat" class="" /> Ask about this piece on WhatsApp</a>
         </div>
         <ul class="pdp-notes">
           <li><Icon name="shield" /><span>No payment is taken on this website. You agree payment and delivery directly with us after you order.</span></li>

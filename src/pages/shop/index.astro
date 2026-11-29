@@ -5,11 +5,14 @@ import { waLink } from '../../lib/config';
 const b = import.meta.env.BASE_URL;
 ---
 <Base title="Shop · Salim Zamani Furnitures" description="Browse sofas, chairs, beds, wardrobes, cabinets and more from Salim Zamani Furnitures in Kaduna." active="shop">
-  <section class="page-hero"><div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href={b}>Home</a><span aria-hidden="true">/</span><span>Shop</span></nav>
-    <h1>The collection</h1>
-    <p>Sofas, beds, wardrobes and more, made to bring style and comfort to every room.</p>
-  </div></section>
+  <section class="img-hero">
+    <img src={`${b}img/hero-wide.webp`} alt="" fetchpriority="high" />
+    <div class="wrap"><div class="hero-glass">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href={b}>Home</a><span aria-hidden="true">/</span><span>Shop</span></nav>
+      <h1>The collection</h1>
+      <p>Sofas, beds, wardrobes and more, made to bring style and comfort to every room.</p>
+    </div></div>
+  </section>
 
   <section class="wrap shop">
     <div class="filters">

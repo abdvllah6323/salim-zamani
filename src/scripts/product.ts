@@ -1,6 +1,7 @@
 import { getProduct, getRelated, getCategories, imageUrl, isUuid, type Product } from '../lib/catalog';
 import { waLink } from '../lib/config';
-import { el, naira, productCard, productHref, BASE } from './ui';
+import { el, naira, productCard, productHref, BASE, icon, toast } from './ui';
+import { addToCart, MAX_QTY } from '../lib/cart';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const id = new URLSearchParams(location.search).get('id');
@@ -103,6 +104,7 @@ async function load() {
     $<HTMLAnchorElement>('ask').href = waLink(
       `Hello Salim Zamani Furnitures, I'm interested in "${p.name}" (${naira(p.price_ngn)}).\n${url}`);
     gallery(p);
+    setupBuy(p);
 
     const related = await getRelated(p);
     if (related.length) {
@@ -113,6 +115,26 @@ async function load() {
   } catch {
     showState('error');
   }
+}
+let buyReady = false;
+function setupBuy(p: Product) {
+  if (buyReady) return;
+  buyReady = true;
+  let qty = 1;
+  const out = $('qty'), down = $<HTMLButtonElement>('qty-down'), up = $<HTMLButtonElement>('qty-up'), add = $<HTMLButtonElement>('add');
+  const paint = () => { out.textContent = String(qty); down.disabled = qty <= 1; up.disabled = qty >= MAX_QTY; };
+  down.addEventListener('click', () => { qty = Math.max(1, qty - 1); paint(); });
+  up.addEventListener('click', () => { qty = Math.min(MAX_QTY, qty + 1); paint(); });
+  add.disabled = false;
+  add.addEventListener('click', () => {
+    if (!addToCart(p.id, qty)) { toast('Your cart is full (20 different pieces). Place this order first.'); return; }
+    toast(`Added to cart: ${qty} × ${p.name}`);
+    add.classList.add('done');
+    add.replaceChildren(icon('check'), el('span', null, 'Added'));
+    setTimeout(() => { add.classList.remove('done'); add.replaceChildren(icon('cartplus'), el('span', null, 'Add to cart')); }, 1500);
+    qty = 1; paint();
+  });
+  paint();
 }
 $('retry').addEventListener('click', load);
 load();

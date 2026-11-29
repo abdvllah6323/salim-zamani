@@ -1,3 +1,4 @@
+import { cartCount } from '../lib/cart';
 import { getFeatured, getCategories } from '../lib/catalog';
 import { productCard } from './ui';
 
@@ -24,3 +25,15 @@ if (section && grid) {
     section.hidden = false;
   }).catch(() => {});
 }
+
+// Cart badge
+const badge = document.querySelector<HTMLElement>('[data-cart-count]');
+const paint = (bump = false) => {
+  if (!badge) return;
+  const n = cartCount();
+  badge.textContent = n > 99 ? '99+' : String(n);
+  badge.closest('a')?.setAttribute('aria-label', `Cart, ${n} ${n === 1 ? 'item' : 'items'}`);
+  if (bump) { badge.classList.remove('bump'); void badge.offsetWidth; badge.classList.add('bump'); }
+};
+paint();
+window.addEventListener('cart:change', () => paint(true));
