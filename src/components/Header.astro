@@ -1,0 +1,37 @@
+---
+import Icon from './Icon.astro';
+import { BUSINESS, waLink } from '../lib/config';
+const { active = 'home' } = Astro.props;
+const b = import.meta.env.BASE_URL;
+const links = [
+  ['home', 'Home', b], ['shop', 'Shop', `${b}#shop`], ['services', 'Services', `${b}#services`],
+  ['about', 'About', `${b}#about`], ['contact', 'Contact', `${b}#contact`],
+];
+---
+<div class="topbar"><div class="wrap">
+  <span class="msg">Furniture &amp; house finishing · {BUSINESS.location}</span>
+  <span class="soc">
+    <a href={BUSINESS.instagram} rel="noopener noreferrer" target="_blank" aria-label="Instagram"><Icon name="ig" /></a>
+    <a href={BUSINESS.tiktok} rel="noopener noreferrer" target="_blank" aria-label="TikTok"><Icon name="tiktok" /></a>
+    <a href={waLink()} rel="noopener noreferrer" target="_blank" aria-label="WhatsApp"><Icon name="chat" /></a>
+  </span>
+</div></div>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href={b} aria-label={`${BUSINESS.name} home`}>
+      <img class="logo-l" src={`${b}img/logo-dark.png`} alt="" width="73" height="48" />
+      <img class="logo-d" src={`${b}img/logo-gold.png`} alt="" width="73" height="48" />
+      <span><b>Salim Zamani</b><small>Furnitures · Style, Comfort, Elegance</small></span>
+    </a>
+    <nav class="links" aria-label="Main">
+      {links.map(([k, label, href]) => <a class={k === active ? 'on' : undefined} href={href}>{label}</a>)}
+    </nav>
+    <div class="tools">
+      <a class="iconbtn" href={`${b}#shop`} aria-label="Cart"><Icon name="cart" /><span class="count" data-cart-count>0</span></a>
+      <button class="iconbtn menu" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><Icon name="menu" /></button>
+    </div>
+  </div>
+  <nav class="drawer" id="drawer" aria-label="Mobile">
+    {links.map(([, label, href]) => <a href={href}>{label}</a>)}
+  </nav>
+</header>

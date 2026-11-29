@@ -1,0 +1,90 @@
+# Attacker test suite for supabase/migrations. Connects with PGHOST/PGPORT/PGUSER/PGPASSWORD.
+# Run: psql -f supabase/tests/stub.sql && psql -f supabase/migrations/0001_foundation.sql && python3 supabase/tests/attack.py
+import subprocess, json, sys
+A='aaaaaaaa-0000-0000-0000-000000000001'; N='bbbbbbbb-0000-0000-0000-000000000002'
+P1='11111111-1111-1111-1111-111111111111'; P2='22222222-2222-2222-2222-222222222222'; P3='33333333-3333-3333-3333-333333333333'
+def run(role, claims, sql):
+    pre = f"set role {role}; select set_config('request.jwt.claims', '{json.dumps(claims)}', false);" if role!='postgres' else ''
+    r = subprocess.run(['psql','-X','-q','-t','-A','-v','ON_ERROR_STOP=1','-c',pre+sql],capture_output=True,text=True)
+    out=[l for l in r.stdout.strip().splitlines() if l and l!='SET']
+    return r.returncode==0, (out[-1] if out else ''), r.stderr.strip().splitlines()[-1] if r.stderr.strip() else ''
+setup=f"""
+delete from public.order_items; delete from public.orders; delete from public.products; delete from private.admins; delete from auth.users;
+insert into auth.users values ('{A}','owner@x.com'),('{N}','random@x.com');
+insert into private.admins(user_id) values ('{A}');
+insert into public.products(id,name,price_ngn,is_published) values ('{P1}','Mustard Sofa',450000,true),('{P2}','Hidden Bed',300000,false);
+insert into public.products(id,name,price_ngn,archived_at) values ('{P3}','Old Chair',100000,now());
+"""
+ok,_,e=run('postgres',{},setup); assert ok,e
+ANON=('anon',{'role':'anon'}); USER=('authenticated',{'sub':N,'role':'authenticated','aal':'aal2'})
+ADM1=('authenticated',{'sub':A,'role':'authenticated','aal':'aal1'}); ADM2=('authenticated',{'sub':A,'role':'authenticated','aal':'aal2'})
+SVC=('service_role',{'role':'service_role'})
+cust=lambda phone='08031234567': json.dumps({'name':'Ada Obi','phone':phone,'address':'12 Ahmadu Bello Way','city':'Kaduna'})
+items=lambda *it: json.dumps([{'product_id':p,'quantity':q} for p,q in it])
+po=lambda c,i: f"select order_ref||'|'||total_ngn from public.place_order('{c}'::jsonb,'{i}'::jsonb)"
+T=[
+ ('anon reads only live products', ANON, "select count(*) from public.products", 'rows', '1'),
+ ('anon cannot read hidden columns', ANON, "select is_published from public.products", 'deny',None),
+ ('anon cannot read orders', ANON, "select count(*) from public.orders", 'deny',None),
+ ('anon cannot read order items', ANON, "select count(*) from public.order_items", 'deny',None),
+ ('anon cannot insert order', ANON, "insert into public.orders(customer_name,phone,address,city,total_ngn) values ('x x','08000000000','addr addr','city',1)", 'deny',None),
+ ('anon cannot insert product', ANON, f"insert into public.products(name,price_ngn) values ('Hack',1)", 'deny',None),
+ ('anon cannot change price', ANON, f"update public.products set price_ngn=1", 'deny',None),
+ ('anon cannot delete product', ANON, "delete from public.products", 'deny',None),
+ ('anon cannot add category', ANON, "insert into public.categories(slug,name) values ('x','xx')", 'deny',None),
+ ('anon cannot call place_order', ANON, po(cust(),items((P1,1))), 'deny',None),
+ ('anon cannot call is_admin', ANON, "select private.is_admin()", 'deny',None),
+ ('anon cannot read admins', ANON, "select * from private.admins", 'deny',None),
+ ('anon cannot read audit log', ANON, "select * from private.audit_log", 'deny',None),
+ ('anon cannot upload photo', ANON, f"insert into storage.objects(bucket_id,name) values ('product-images','products/{P1}/a.webp')", 'deny',None),
+ ('anon cannot list photos', ANON, "select count(*) from storage.objects", 'rows','0'),
+ ('random user sees no orders', USER, "select count(*) from public.orders", 'rows','0'),
+ ('random user cannot add product', USER, "insert into public.products(name,price_ngn) values ('Hack',1)", 'deny',None),
+ ('random user cannot change price', USER, "with u as (update public.products set price_ngn=1 returning 1) select count(*) from u", 'rows','0'),
+ ('random user cannot upload photo', USER, f"insert into storage.objects(bucket_id,name) values ('product-images','products/{P1}/a.webp')", 'deny',None),
+ ('random user cannot call place_order', USER, po(cust(),items((P1,1))), 'deny',None),
+ ('admin without 2FA sees no orders', ADM1, "select count(*) from public.orders", 'rows','0'),
+ ('admin without 2FA cannot add product', ADM1, "insert into public.products(name,price_ngn) values ('Sofa',1)", 'deny',None),
+ ('admin without 2FA sees no hidden products', ADM1, "select count(*) from public.products", 'rows','1'),
+ # service role creates orders
+ ('order: unpublished product rejected', SVC, po(cust(),items((P2,1))), 'deny',None),
+ ('order: archived product rejected', SVC, po(cust(),items((P3,1))), 'deny',None),
+ ('order: quantity 0 rejected', SVC, po(cust(),items((P1,0))), 'deny',None),
+ ('order: quantity 21 rejected', SVC, po(cust(),items((P1,21))), 'deny',None),
+ ('order: split duplicates over 20 rejected', SVC, po(cust(),items((P1,15),(P1,15))), 'deny',None),
+ ('order: bad product id rejected', SVC, po(cust(),json.dumps([{'product_id':'1 or 1=1','quantity':1}])), 'deny',None),
+ ('order: empty cart rejected', SVC, po(cust(),'[]'), 'deny',None),
+ ('order: bad phone rejected', SVC, po(cust("<script>"),items((P1,1))), 'deny',None),
+ ('order: price taken from database', SVC, po(cust(),items((P1,2))), 'match','|900000'),
+ ('order: 2nd from same phone ok', SVC, po(cust(),items((P1,1))), 'ok',None),
+ ('order: 3rd from same phone ok', SVC, po(cust(),items((P1,1))), 'ok',None),
+ ('order: 4th in an hour blocked', SVC, po(cust(),items((P1,1))), 'deny',None),
+ # real admin
+ ('admin with 2FA sees orders', ADM2, "select count(*) from public.orders", 'rows','3'),
+ ('admin sees hidden products', ADM2, "select count(*) from public.products", 'rows','3'),
+ ('admin can update status', ADM2, "with u as (update public.orders set status='confirmed' returning 1) select count(*) from u", 'rows','3'),
+ ('admin cannot rewrite order total', ADM2, "update public.orders set total_ngn=1", 'deny',None),
+ ('admin cannot use unknown status', ADM2, "update public.orders set status='paid'", 'deny',None),
+ ('admin cannot delete orders', ADM2, "delete from public.orders", 'deny',None),
+ ('admin cannot edit order items', ADM2, "update public.order_items set unit_price_ngn=1", 'deny',None),
+ ('admin cannot set foreign image path', ADM2, "insert into public.products(name,price_ngn,images) values ('Sofa X',5,'{\"https://evil.com/x.png\"}')", 'deny',None),
+ ('admin cannot point at another product photos', ADM2, f"insert into public.products(name,price_ngn,images) values ('Sofa X',5,'{{\"products/{P1}/a.webp\"}}')", 'deny',None),
+ ('admin can add product with own photo', ADM2, f"insert into public.products(id,name,price_ngn,images) values ('44444444-4444-4444-4444-444444444444','Sofa X',5,'{{\"products/44444444-4444-4444-4444-444444444444/front.webp\"}}') returning 'ok'", 'match','ok'),
+ ('admin can change price', ADM2, f"with u as (update public.products set price_ngn=460000 where id='{P1}' returning 1) select count(*) from u", 'rows','1'),
+ ('admin cannot change created_at', ADM2, "update public.products set created_at=now()", 'deny',None),
+ ('admin can upload photo', ADM2, f"insert into storage.objects(bucket_id,name) values ('product-images','products/{P1}/b.webp') returning 'ok'", 'match','ok'),
+ ('admin cannot upload outside products/', ADM2, "insert into storage.objects(bucket_id,name) values ('product-images','../site/index.html')", 'deny',None),
+ ('admin cannot upload html', ADM2, f"insert into storage.objects(bucket_id,name) values ('product-images','products/{P1}/x.html')", 'deny',None),
+ ('old order keeps old price after change', ('postgres',{}), "select distinct unit_price_ngn from public.order_items", 'rows','450000'),
+ ('audit log records changes', ('postgres',{}), "select (count(*)>0)::text from private.audit_log", 'rows','true'),
+]
+fails=0
+for name,(role,cl),sql,exp,val in T:
+    ok,out,err=run(role,cl,sql)
+    if exp=='deny': good = not ok
+    elif exp=='ok': good = ok
+    elif exp=='rows': good = ok and out==val
+    else: good = ok and out.endswith(val)
+    fails+= not good
+    print(('PASS' if good else 'FAIL'), name, '' if good else f'-> ok={ok} out={out!r} err={err}')
+print(f'\n{len(T)-fails}/{len(T)} passed'); sys.exit(1 if fails else 0)

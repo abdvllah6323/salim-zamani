@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { BUSINESS, waLink } from '../lib/config';
+const b = import.meta.env.BASE_URL;
+const ext = { rel: 'noopener noreferrer', target: '_blank' };
+const cats = [
+  ['cat-sofa', 'Mustard leather sofa', 'Sofas', 'sofas'],
+  ['cat-chairs', 'Ornate gold armchair', 'Chairs', 'chairs'],
+  ['cat-beds', 'Upholstered bed with headboard', 'Beds & bed frames', 'beds'],
+  ['cat-wardrobe', 'Wardrobe with carved panels', 'Wardrobes & shelves', 'wardrobes'],
+];
+const gallery = [
+  ['g1', 'Brown patterned three-seater sofa'], ['g2', 'Tufted sofa with silver carved frame and side table'],
+  ['cat-sofa', 'Mustard leather sofa with gold emblem'], ['banner', 'White marble-pattern sofa'],
+  ['cat-wardrobe', 'Dark wardrobe with carved orange panels'],
+];
+---
+<Base>
+<section class="hero">
+  <picture>
+    <source media="(max-width:600px)" srcset={`${b}img/hero-tall.webp`} />
+    <img src={`${b}img/hero-wide.webp`} alt="Living room with grey sofas, armchairs and a marble coffee table" fetchpriority="high" />
+  </picture>
+  <div class="wrap"><div class="hero-copy">
+    <div class="kicker">{BUSINESS.name}</div>
+    <h1>Elegant furniture for beautiful living</h1>
+    <p>Sofas, beds, wardrobes and cabinets made to bring style and comfort to every room, plus complete house finishing when you need it.</p>
+    <div class="cta">
+      <a class="btn btn-dark" href={`${b}#shop`}>Shop the collection <Icon name="arrow" class="" /></a>
+      <a class="btn btn-ghost" href={waLink()} {...ext}><Icon name="chat" class="" /> Chat on WhatsApp</a>
+    </div>
+  </div></div>
+</section>
+
+<section class="band" id="shop"><div class="wrap">
+  <div class="head"><h2>Shop by category</h2></div>
+  <div class="cats">
+    {cats.map(([img, alt, label]) => (
+      <a class="cat" href={`${b}#shop`}><div class="ph"><img src={`${b}img/${img}.webp`} alt={alt} loading="lazy" /></div><span>{label}</span></a>
+    ))}
+    <a class="cat more" href={`${b}#shop`}><div class="ph">
+      <h3>And more for your home</h3>
+      <ul><li>Coffee tables</li><li>Consoles</li><li>Kitchen cabinets</li><li>Doors &amp; drawers</li><li>Bookshelves</li></ul>
+      <em>Browse all →</em></div><span>Everything else</span></a>
+  </div>
+</div></section>
+
+<section class="band pt0" id="featured" hidden><div class="wrap">
+  <div class="head"><h2>Featured products</h2><a class="btn btn-dark more" href={`${b}#shop`}>View all <Icon name="arrow" class="" /></a></div>
+  <div class="prods" id="prods"></div>
+</div></section>
+
+<section class="band finish" id="services"><div class="wrap">
+  <div class="ph"><img src={`${b}img/finish.webp`} alt="Finishing work on a white feature wall" loading="lazy" /></div>
+  <div>
+    <div class="kicker">House finishing</div>
+    <h2>Hand us an empty house. We'll finish it for you.</h2>
+    <p class="lead">From painting the building to the last clean-up, we take on the finishing contract and see your home through to the final detail.</p>
+    <ul class="steps">
+      <li><Icon name="roller" />Painting of the entire building</li>
+      <li><Icon name="window" />Windows and doors</li>
+      <li><Icon name="blinds" />Blinds</li>
+      <li><Icon name="sofa" />Furniture</li>
+      <li><Icon name="spark" />Full cleaning of the house</li>
+    </ul>
+    <a class="btn btn-gold" href={waLink("Hello Salim Zamani Furnitures, I'd like to discuss a house finishing project.")} {...ext}><Icon name="chat" class="" /> Discuss your project</a>
+  </div>
+</div></section>
+
+<section class="band" id="about"><div class="wrap">
+  <div class="show">
+    <div class="txt">
+      <div class="kicker">Style · Comfort · Elegance</div>
+      <h2>Statement pieces for every room</h2>
+      <p>From plush sofas to carved wardrobes, each piece is chosen to make your home feel finished, comfortable and unmistakably yours.</p>
+      <div><a class="btn btn-dark" href={`${b}#shop`}>Explore the collection <Icon name="arrow" class="" /></a></div>
+    </div>
+    <img src={`${b}img/banner.webp`} alt="White marble-pattern sofa with gold detail" loading="lazy" />
+  </div>
+</div></section>
+
+<section class="band pt0"><div class="wrap">
+  <div class="head"><h2>How ordering works</h2></div>
+  <div class="how">
+    <div><Icon name="sofa" /><h3>Pick your pieces</h3><p>Browse the shop and add what you love to your cart.</p></div>
+    <div><Icon name="chat" /><h3>Send your order</h3><p>Place it here on the website, or complete it on WhatsApp.</p></div>
+    <div><Icon name="check" /><h3>We confirm with you</h3><p>We get in touch to agree payment and delivery directly.</p></div>
+    <div><Icon name="truck" /><h3>Enjoy your space</h3><p>Your furniture arrives, ready to make the room.</p></div>
+  </div>
+</div></section>
+
+<section class="band pt0"><div class="wrap">
+  <div class="head left"><h2>Recent pieces</h2><a class="btn btn-ghost more" href={BUSINESS.instagram} {...ext}><Icon name="ig" class="" /> {BUSINESS.instagramHandle}</a></div>
+  <div class="gal">
+    {gallery.map(([img, alt]) => <img src={`${b}img/${img}.webp`} alt={alt} loading="lazy" />)}
+  </div>
+</div></section>
+
+<section class="wrap" id="contact">
+  <div class="wa">
+    <div><h2>Have something specific in mind?</h2><p>Tell us what you need on WhatsApp: <span class="nowrap">{BUSINESS.whatsappDisplay}</span></p></div>
+    <a class="btn btn-dark" href={waLink()} {...ext}><Icon name="chat" class="" /> Message us on WhatsApp</a>
+  </div>
+</section>
+</Base>
