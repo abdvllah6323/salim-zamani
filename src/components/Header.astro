@@ -27,6 +27,7 @@ const links = [
       {links.map(([k, label, href]) => <a class={k === active ? 'on' : undefined} href={href}>{label}</a>)}
     </nav>
     <div class="tools">
+      <button class="iconbtn theme" id="themeBtn" type="button" aria-label="Switch to dark mode"><span class="tm" aria-hidden="true"><Icon name="sun" class="ic sun" /><Icon name="moon" class="ic moon" /></span></button>
       <a class="iconbtn" href={`${b}cart/`} aria-label="Cart"><Icon name="cart" /><span class="count" data-cart-count>0</span></a>
       <button class="iconbtn menu" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></button>
     </div>

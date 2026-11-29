@@ -85,3 +85,38 @@ paint();
 window.addEventListener('cart:change', () => paint(true));
 
 revealBelowFold('.head, .cat, .finish .ph, .finish .steps li, .show, .how > div, .gal img, .wa');
+
+// Light / dark switch: light by default, remembered per visitor.
+// The new theme spreads out in a circle from the button where supported.
+const themeBtn = document.getElementById('themeBtn');
+if (themeBtn) {
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const paintBtn = () => {
+    const dark = root.dataset.theme === 'dark';
+    themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    themeBtn.setAttribute('aria-pressed', String(dark));
+  };
+  const apply = (dark: boolean) => {
+    root.dataset.theme = dark ? 'dark' : 'light';
+    meta?.setAttribute('content', dark ? '#14110e' : '#f7f1e9');
+    try { localStorage.setItem('sz_theme', dark ? 'dark' : 'light'); } catch { /* ignore */ }
+    paintBtn();
+  };
+  paintBtn();
+  themeBtn.addEventListener('click', () => {
+    const dark = root.dataset.theme !== 'dark';
+    const d = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
+    if (!d.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(dark); return; }
+    const r = themeBtn.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const t = d.startViewTransition(() => apply(dark));
+    t.ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+        { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    }).catch(() => {});
+  });
+}
