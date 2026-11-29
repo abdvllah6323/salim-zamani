@@ -121,3 +121,16 @@ export async function getFeatured(limit = 8): Promise<Product[]> {
   if (error) return [];
   return toProducts(data);
 }
+
+/** Current details for the products in a cart. Unknown, hidden or archived ids are simply missing. */
+export async function getProductsByIds(ids: string[]): Promise<Map<string, Product>> {
+  const clean = [...new Set(ids.filter(isUuid))].slice(0, 20);
+  if (!clean.length) return new Map();
+  if (DEMO) {
+    const all = (await demo()).products;
+    return new Map(all.filter((p) => clean.includes(p.id)).map((p) => [p.id, p]));
+  }
+  const { data, error } = await supabase.from('products').select(COLS).in('id', clean);
+  if (error) throw error;
+  return new Map(toProducts(data).map((p) => [p.id, p]));
+}

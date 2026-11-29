@@ -1,20 +1,12 @@
 import { getFeatured, getCategories } from '../lib/catalog';
-import { featuredCard, el } from './ui';
+import { featuredCard, skeletonFeatured } from './ui';
 import { reveal } from './motion';
 
 const grid = document.getElementById('fgrid')!;
 const empty = document.getElementById('state-empty')!;
 const error = document.getElementById('state-error')!;
 
-function skeleton() {
-  grid.replaceChildren(...Array.from({ length: 3 }, () => {
-    const c = el('div', 'fcard sk', null, { 'aria-hidden': 'true' });
-    const bd = el('div', 'fcard-bd');
-    bd.append(el('span', 'sk-line w30'), el('span', 'sk-line w80'), el('span', 'sk-line w40'));
-    c.append(el('div', 'fcard-ph'), bd);
-    return c;
-  }));
-}
+const skeleton = () => grid.replaceChildren(...skeletonFeatured(3));
 
 async function load() {
   empty.hidden = error.hidden = true;

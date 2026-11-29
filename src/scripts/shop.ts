@@ -1,5 +1,5 @@
 import { getCategories, listProducts, cleanSearch, isSlug, isSort, PAGE_SIZE, type Category, type Sort } from '../lib/catalog';
-import { el, productCard, skeletonCards } from './ui';
+import { el, productCard, skeletonCards, skeletonChips } from './ui';
 import { reveal } from './motion';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -54,6 +54,7 @@ async function load(reset: boolean) {
     const res = await listProducts({ categoryId: cat?.id ?? null, q, sort, page });
     if (my !== seq) return;
     if (reset) grid.replaceChildren();
+    grid.removeAttribute('aria-busy');
     total = res.total;
     const cards = res.items.map((p) => productCard(p, catMap));
     grid.append(...cards);
@@ -83,6 +84,7 @@ $('clear').addEventListener('click', () => { slug = ''; q = ''; qInput.value = '
 
 async function init() {
   grid.replaceChildren(...skeletonCards(8));
+  if (!cats.length) chips.replaceChildren(...skeletonChips(6));
   show(null);
   try {
     cats = await getCategories();

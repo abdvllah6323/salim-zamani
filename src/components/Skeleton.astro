@@ -1,0 +1,15 @@
+---
+// Placeholders that are in the HTML itself, so they show before any script has downloaded.
+interface Props { kind: 'pcard' | 'fcard' | 'chips' | 'coitems'; n?: number }
+const { kind, n = 4 } = Astro.props;
+const list = Array.from({ length: n }, (_, i) => i);
+const chipW = ['w40', 'w60', 'w52', 'w80', 'w64', 'w70'];
+---
+{kind === 'pcard' && list.map(() => (
+  <div class="pcard sk" aria-hidden="true"><div class="pcard-ph"></div><div class="pcard-info glass"><span class="sk-line w80"></span><span class="sk-line w40"></span></div></div>
+))}
+{kind === 'fcard' && list.map(() => (
+  <div class="fcard sk" aria-hidden="true"><div class="fcard-ph"></div><div class="fcard-bd"><span class="sk-line w30"></span><span class="sk-line w80"></span><span class="sk-line w40"></span></div></div>
+))}
+{kind === 'chips' && list.map((i) => <span class={`chip sk-chip ${chipW[i % 6]}`} aria-hidden="true"></span>)}
+{kind === 'coitems' && list.map(() => <li class="co-item sk" aria-hidden="true"><span class="co-thumb"></span><span class="sk-line w80"></span></li>)}

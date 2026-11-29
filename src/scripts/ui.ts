@@ -16,6 +16,15 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return n;
 }
 
+/** Photos fade in over a shimmer once they have loaded, so slow connections never show blank boxes. */
+export function fadeImg(img: HTMLImageElement) {
+  img.classList.add('fade');
+  const done = () => { img.classList.add('ld'); img.parentElement?.classList.add('ld'); };
+  if (img.complete && img.naturalWidth) done();
+  else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); }
+  return img;
+}
+
 export function icon(name: string, cls = 'ic') {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
@@ -48,7 +57,7 @@ export function productCard(p: Product, cats?: Map<number, Category>) {
     img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';
-    ph.append(img);
+    ph.append(fadeImg(img));
   } else {
     ph.append(icon('sofa', 'ic pcard-noimg'));
   }
@@ -77,7 +86,7 @@ export function featuredCard(p: Product, cats?: Map<number, Category>) {
     img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';
-    ph.append(img);
+    ph.append(fadeImg(img));
   } else ph.append(icon('sofa', 'ic pcard-noimg'));
   const catObj = p.category_id != null ? cats?.get(p.category_id) : undefined;
   const cat = catObj?.name;
@@ -130,4 +139,18 @@ export function skeletonCards(n: number) {
     d.append(el('div', 'pcard-ph'), info);
     return d;
   });
+}
+
+export function skeletonFeatured(n: number) {
+  return Array.from({ length: n }, () => {
+    const c = el('div', 'fcard sk', null, { 'aria-hidden': 'true' });
+    const bd = el('div', 'fcard-bd');
+    bd.append(el('span', 'sk-line w30'), el('span', 'sk-line w80'), el('span', 'sk-line w40'));
+    c.append(el('div', 'fcard-ph'), bd);
+    return c;
+  });
+}
+
+export function skeletonChips(n: number) {
+  return Array.from({ length: n }, (_, i) => el('span', `chip sk-chip w${[40, 60, 52, 80, 64, 70][i % 6]}`, null, { 'aria-hidden': 'true' }));
 }

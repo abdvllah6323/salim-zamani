@@ -1,5 +1,5 @@
 # Attacker test suite for supabase/migrations. Connects with PGHOST/PGPORT/PGUSER/PGPASSWORD.
-# Run: psql -f supabase/tests/stub.sql && psql -f supabase/migrations/0001_foundation.sql && python3 supabase/tests/attack.py
+# Run: psql -f supabase/tests/stub.sql, then every file in supabase/migrations in order, then python3 supabase/tests/attack.py
 import subprocess, json, sys
 A='aaaaaaaa-0000-0000-0000-000000000001'; N='bbbbbbbb-0000-0000-0000-000000000002'
 P1='11111111-1111-1111-1111-111111111111'; P2='22222222-2222-2222-2222-222222222222'; P3='33333333-3333-3333-3333-333333333333'
@@ -59,10 +59,15 @@ T=[
  ('order: 2nd from same phone ok', SVC, po(cust(),items((P1,1))), 'ok',None),
  ('order: 3rd from same phone ok', SVC, po(cust(),items((P1,1))), 'ok',None),
  ('order: 4th in an hour blocked', SVC, po(cust(),items((P1,1))), 'deny',None),
+ ('order: 2-arg call still works (new phone)', SVC, po(cust('08099990001'),items((P1,1))), 'ok',None),
+ ('order: bad ip hash rejected', SVC, f"select order_ref from public.place_order('{cust('08099990002')}'::jsonb,'{items((P1,1))}'::jsonb,'not-a-hash')", 'deny',None),
+ *[(f'order: ip order {k+1} ok', SVC, f"select order_ref from public.place_order('{cust('0809999100'+str(k))}'::jsonb,'{items((P1,1))}'::jsonb,'{'a'*64}')", 'ok',None) for k in range(5)],
+ ('order: 6th from same connection blocked', SVC, f"select order_ref from public.place_order('{cust('08099991009')}'::jsonb,'{items((P1,1))}'::jsonb,'{'a'*64}')", 'deny',None),
+ ('anon cannot call 3-arg place_order', ANON, f"select order_ref from public.place_order('{cust()}'::jsonb,'{items((P1,1))}'::jsonb,'{'b'*64}')", 'deny',None),
  # real admin
- ('admin with 2FA sees orders', ADM2, "select count(*) from public.orders", 'rows','3'),
+ ('admin with 2FA sees orders', ADM2, "select count(*) from public.orders", 'rows','9'),
  ('admin sees hidden products', ADM2, "select count(*) from public.products", 'rows','3'),
- ('admin can update status', ADM2, "with u as (update public.orders set status='confirmed' returning 1) select count(*) from u", 'rows','3'),
+ ('admin can update status', ADM2, "with u as (update public.orders set status='confirmed' returning 1) select count(*) from u", 'rows','9'),
  ('admin cannot rewrite order total', ADM2, "update public.orders set total_ngn=1", 'deny',None),
  ('admin cannot use unknown status', ADM2, "update public.orders set status='paid'", 'deny',None),
  ('admin cannot delete orders', ADM2, "delete from public.orders", 'deny',None),

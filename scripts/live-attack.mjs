@@ -44,6 +44,15 @@ await probe('Anonymous sign-in disabled', `${URL}/auth/v1/signup`, { method: 'PO
 await probe('Cannot list photo bucket', `${URL}/storage/v1/object/list/product-images`, { method: 'POST', body: JSON.stringify({ prefix: '', limit: 100 }) }, refusedOrEmpty);
 await probe('Cannot upload photo', `${URL}/storage/v1/object/product-images/products/${fakeUuid}/probe.png`, { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: 'x' }, refused);
 await probe('GraphQL endpoint gone', `${URL}/graphql/v1`, { method: 'POST', body: JSON.stringify({ query: '{ __typename }' }) }, (s, b) => s >= 400 || /error/i.test(b));
+const FN = `${URL}/functions/v1/place-order`;
+const goodItem = { product_id: fakeUuid, quantity: 1 };
+const cust = { name: 'Probe Test', phone: '08000000000', address: 'probe address', city: 'Kaduna' };
+await probe('Order function: other websites blocked', FN, { method: 'POST', headers: { Origin: 'https://evil.example' }, body: JSON.stringify({ customer: cust, items: [goodItem], turnstileToken: 'x' }) }, refused);
+await probe('Order function: fake robot-check token refused', FN, { method: 'POST', headers: { Origin: 'https://abdvllah6323.github.io' }, body: JSON.stringify({ customer: cust, items: [goodItem], turnstileToken: 'fake' }) }, refused);
+await probe('Order function: no robot-check token refused', FN, { method: 'POST', headers: { Origin: 'https://abdvllah6323.github.io' }, body: JSON.stringify({ customer: cust, items: [goodItem] }) }, refused);
+await probe('Order function: honeypot refused', FN, { method: 'POST', headers: { Origin: 'https://abdvllah6323.github.io' }, body: JSON.stringify({ customer: cust, items: [goodItem], turnstileToken: 'x', website: 'spam' }) }, refused);
+await probe('Order function: GET refused', FN, { method: 'GET', headers: { Origin: 'https://abdvllah6323.github.io' } }, refused);
+await probe('Order function: huge body refused', FN, { method: 'POST', headers: { Origin: 'https://abdvllah6323.github.io' }, body: JSON.stringify({ customer: { ...cust, note: 'x'.repeat(20000) }, items: [goodItem], turnstileToken: 'x' }) }, refused);
 await probe('Website is up with CSP', SITE, { headers: {} }, (s, b) => s === 200 && /http-equiv="content-security-policy"/i.test(b));
 
 const fails = rows.filter((r) => r.includes('FAIL')).length;

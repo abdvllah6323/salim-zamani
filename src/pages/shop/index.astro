@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import Skeleton from '../../components/Skeleton.astro';
 import { waLink } from '../../lib/config';
 const b = import.meta.env.BASE_URL;
 ---
@@ -16,7 +17,7 @@ const b = import.meta.env.BASE_URL;
 
   <section class="wrap shop">
     <div class="filters">
-      <div class="chips" id="chips" aria-label="Categories"></div>
+      <div class="chips" id="chips" aria-label="Categories"><Skeleton kind="chips" n={6} /></div>
       <div class="filter-row" role="search">
         <label class="search">
           <Icon name="search" />
@@ -37,7 +38,7 @@ const b = import.meta.env.BASE_URL;
     </div>
 
     <p class="result-count" id="count" aria-live="polite"></p>
-    <div class="pgrid" id="grid"></div>
+    <div class="pgrid" id="grid" aria-busy="true"><Skeleton kind="pcard" n={8} /></div>
 
     <div class="state" id="state-empty" hidden>
       <Icon name="sofa" />

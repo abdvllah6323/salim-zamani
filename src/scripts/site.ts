@@ -1,7 +1,7 @@
 import { reveal, revealBelowFold } from './motion';
 import { cartCount } from '../lib/cart';
 import { getFeatured, getCategories } from '../lib/catalog';
-import { featuredCard } from './ui';
+import { featuredCard, skeletonFeatured } from './ui';
 
 // Mobile menu: folds down over the page
 const btn = document.getElementById('menuBtn');
@@ -29,8 +29,11 @@ if (btn && drawer && scrim) {
 const section = document.getElementById('featured');
 const track = document.getElementById('prods');
 if (section && track) {
+  // On slow connections show the carousel's shape while waiting; if nothing is featured it disappears.
+  const slow = setTimeout(() => { track.replaceChildren(...skeletonFeatured(3)); section.hidden = false; }, 350);
   Promise.all([getFeatured(8), getCategories().catch(() => [])]).then(([items, cats]) => {
-    if (!items.length) return;
+    clearTimeout(slow);
+    if (!items.length) { section.hidden = true; track.replaceChildren(); return; }
     const map = new Map(cats.map((c) => [c.id, c]));
     track.replaceChildren(...items.map((p) => featuredCard(p, map)));
     section.hidden = false;
@@ -66,7 +69,7 @@ if (section && track) {
     track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
     new ResizeObserver(update).observe(track);
     update();
-  }).catch(() => {});
+  }).catch(() => { clearTimeout(slow); section.hidden = true; });
 }
 
 // Cart badge

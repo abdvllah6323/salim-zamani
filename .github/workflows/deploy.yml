@@ -35,8 +35,8 @@ jobs:
       - name: Run migration against a throwaway database
         run: |
           psql -v ON_ERROR_STOP=1 -q -f supabase/tests/stub.sql
-          psql -v ON_ERROR_STOP=1 -q -f supabase/migrations/0001_foundation.sql
-          psql -v ON_ERROR_STOP=1 -q -f supabase/migrations/0001_foundation.sql   # must be safe to re-run
+          for f in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done
+          for f in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done   # must be safe to re-run
       - name: Attack the database
         run: python3 supabase/tests/attack.py
 

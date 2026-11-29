@@ -1,6 +1,6 @@
 import { getProduct, getRelated, getCategories, imageUrl, isUuid, type Product } from '../lib/catalog';
 import { waLink } from '../lib/config';
-import { el, naira, productCard, productHref, BASE, icon, toast } from './ui';
+import { el, naira, productCard, productHref, BASE, icon, toast, fadeImg, skeletonCards } from './ui';
 import { addToCart, MAX_QTY } from '../lib/cart';
 import { reveal } from './motion';
 
@@ -33,7 +33,7 @@ function gallery(p: Product) {
     img.alt = i === 0 ? p.name : `${p.name}, photo ${i + 1}`;
     img.decoding = 'async';
     if (i > 0) img.loading = 'lazy';
-    s.append(img);
+    s.append(fadeImg(img));
     return s;
   });
   track.append(...slides);
@@ -107,7 +107,10 @@ async function load() {
     gallery(p);
     setupBuy(p);
 
+    $('related-grid').replaceChildren(...skeletonCards(4));
+    $('related').hidden = false;
     const related = await getRelated(p);
+    if (!related.length) $('related').hidden = true;
     if (related.length) {
       const map = new Map(cats.map((c) => [c.id, c]));
       $('related-grid').replaceChildren(...related.map((r) => productCard(r, map)));

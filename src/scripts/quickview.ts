@@ -3,7 +3,7 @@
 import { imageUrl, type Category, type Product } from '../lib/catalog';
 import { addToCart, MAX_QTY } from '../lib/cart';
 import { waLink } from '../lib/config';
-import { el, icon, naira, productHref, toast } from './ui';
+import { el, icon, naira, productHref, toast, fadeImg } from './ui';
 
 let root: HTMLDivElement | null = null;
 let panel: HTMLDivElement;
@@ -59,7 +59,7 @@ function fill(p: Product, cat?: Category) {
       img.src = imageUrl(path);
       img.alt = i === 0 ? p.name : `${p.name}, photo ${i + 1}`;
       img.decoding = 'async';
-      s.append(img);
+      s.append(fadeImg(img));
     } else s.append(icon('sofa', 'ic pcard-noimg'));
     return s;
   }));

@@ -18,3 +18,8 @@ export const BUSINESS = {
 
 export const waLink = (msg = 'Hello Salim Zamani Furnitures, I found you on your website.') =>
   `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(msg)}`;
+
+// Cloudflare Turnstile site key (public by design). Empty = online ordering paused,
+// the checkout then offers WhatsApp only.
+export const TURNSTILE_SITE_KEY = '';
+export const ORDER_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/place-order`;

@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Skeleton from '../../components/Skeleton.astro';
+const b = import.meta.env.BASE_URL;
+---
+<Base title="Checkout · Salim Zamani Furnitures" active="cart" noindex>
+  <section class="wrap cart-page" id="checkout">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={b}>Home</a><span aria-hidden="true">/</span><a href={`${b}cart/`}>Cart</a><span aria-hidden="true">/</span><span>Checkout</span></nav>
+    <h1 class="page-title">Checkout</h1>
+
+    <div class="cart-grid" id="co-main">
+      <form class="co-form" id="co-form" novalidate autocomplete="on">
+        <fieldset class="co-card glass">
+          <legend>Your details</legend>
+          <div class="field">
+            <label for="f-name">Full name</label>
+            <input id="f-name" name="name" autocomplete="name" required minlength="2" maxlength="80" aria-describedby="e-name" />
+            <p class="err" id="e-name"></p>
+          </div>
+          <div class="field">
+            <label for="f-phone">Phone number <span class="hint">WhatsApp number preferred</span></label>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="0801 234 5678" aria-describedby="e-phone" />
+            <p class="err" id="e-phone"></p>
+          </div>
+          <div class="field">
+            <label for="f-email">Email <span class="hint">optional</span></label>
+            <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" aria-describedby="e-email" />
+            <p class="err" id="e-email"></p>
+          </div>
+        </fieldset>
+        <fieldset class="co-card glass">
+          <legend>Delivery</legend>
+          <div class="field">
+            <label for="f-address">Delivery address</label>
+            <textarea id="f-address" name="address" autocomplete="street-address" required minlength="5" maxlength="300" rows="2" aria-describedby="e-address"></textarea>
+            <p class="err" id="e-address"></p>
+          </div>
+          <div class="field">
+            <label for="f-city">City or area</label>
+            <input id="f-city" name="city" autocomplete="address-level2" required maxlength="80" value="Kaduna" aria-describedby="e-city" />
+            <p class="err" id="e-city"></p>
+          </div>
+          <div class="field">
+            <label for="f-note">Note <span class="hint">optional: colours, sizes, best time to call</span></label>
+            <textarea id="f-note" name="note" maxlength="1000" rows="3"></textarea>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label for="f-website">Website</label>
+            <input id="f-website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+        </fieldset>
+      </form>
+
+      <aside class="summary glass" aria-label="Order summary">
+        <h2>Your order</h2>
+        <ul class="co-items" id="co-items"><Skeleton kind="coitems" n={2} /></ul>
+        <dl>
+          <div><dt>Delivery</dt><dd class="muted">Agreed with you after ordering</dd></div>
+          <div class="total"><dt>Total</dt><dd id="co-total">₦0</dd></div>
+        </dl>
+        <div class="ts" id="ts"></div>
+        <p class="form-msg" id="form-msg" role="alert"></p>
+        <button class="btn btn-add btn-wide" id="place" type="submit" form="co-form"><Icon name="check" class="" /> <span>Place order</span></button>
+        <div class="or"><span>or</span></div>
+        <button class="btn btn-soft btn-wide" id="wa-order" type="button"><Icon name="chat" class="" /> Send order on WhatsApp</button>
+        <p class="fine"><Icon name="shield" />No payment is taken here. We'll contact you to confirm price, payment and delivery. A WhatsApp order is only received once you press send in WhatsApp.</p>
+      </aside>
+    </div>
+
+    <div class="state" id="state-empty" hidden>
+      <Icon name="cart" />
+      <h2>Your cart is empty</h2>
+      <p>Add something you love first, then come back to check out.</p>
+      <a class="btn btn-dark" href={`${b}shop/`}>Go to the shop</a>
+    </div>
+
+    <div class="done glass" id="done" hidden tabindex="-1">
+      <div class="done-tick" aria-hidden="true"><Icon name="check2" /></div>
+      <h2>Order received</h2>
+      <p class="done-ref">Order number <strong id="done-ref"></strong></p>
+      <p id="done-msg"></p>
+      <ul class="co-items" id="done-items"></ul>
+      <p class="done-total">Total <strong id="done-total"></strong></p>
+      <div class="done-actions">
+        <a class="btn btn-soft" id="done-wa" href="#" rel="noopener noreferrer" target="_blank"><Icon name="chat" class="" /> Also message us on WhatsApp</a>
+        <a class="btn btn-dark" href={`${b}shop/`}>Continue shopping</a>
+      </div>
+    </div>
+  </section>
+  <script src="../../scripts/checkout.ts"></script>
+</Base>

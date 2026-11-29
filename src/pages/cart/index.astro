@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+const b = import.meta.env.BASE_URL;
+---
+<Base title="Your cart · Salim Zamani Furnitures" active="cart" noindex>
+  <section class="wrap cart-page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={b}>Home</a><span aria-hidden="true">/</span><span>Cart</span></nav>
+    <h1 class="page-title">Your cart</h1>
+
+    <div class="cart-grid" id="cart-main" hidden>
+      <ul class="cart-lines" id="lines" aria-label="Items in your cart"></ul>
+      <aside class="summary glass" aria-label="Order summary">
+        <h2>Summary</h2>
+        <dl>
+          <div><dt>Items</dt><dd id="sum-count">0</dd></div>
+          <div><dt>Subtotal</dt><dd id="sum-sub">₦0</dd></div>
+          <div><dt>Delivery</dt><dd class="muted">Agreed with you after ordering</dd></div>
+          <div class="total"><dt>Total</dt><dd id="sum-total">₦0</dd></div>
+        </dl>
+        <a class="btn btn-add btn-wide" id="to-checkout" href={`${b}checkout/`}>Continue to checkout <Icon name="arrow" class="" /></a>
+        <p class="fine"><Icon name="shield" />No payment is taken on this website. Prices are checked again when you place your order.</p>
+      </aside>
+    </div>
+
+    <div class="state" id="state-empty" hidden>
+      <Icon name="cart" />
+      <h2>Your cart is empty</h2>
+      <p>Browse the collection and tap the cart button on anything you like.</p>
+      <a class="btn btn-dark" href={`${b}shop/`}>Go to the shop</a>
+    </div>
+    <div class="state" id="state-error" hidden>
+      <Icon name="alert" />
+      <h2>We couldn't load your cart</h2>
+      <p>Please check your internet connection and try again.</p>
+      <button class="btn btn-dark" id="retry" type="button">Try again</button>
+    </div>
+    <div class="cart-grid cart-loading" id="loading" aria-hidden="true">
+      <ul class="cart-lines">
+        <li class="cline sk"><span class="cline-ph"></span><span class="cline-info"><span class="sk-line w80"></span><span class="sk-line w40"></span><span class="sk-line w30 tall2"></span></span></li>
+        <li class="cline sk"><span class="cline-ph"></span><span class="cline-info"><span class="sk-line w80"></span><span class="sk-line w40"></span><span class="sk-line w30 tall2"></span></span></li>
+      </ul>
+      <div class="summary glass"><span class="sk-line w40 tall"></span><span class="sk-line w80"></span><span class="sk-line w80"></span><span class="sk-line w80 tall"></span></div>
+    </div>
+  </section>
+  <script src="../../scripts/cart-page.ts"></script>
+</Base>
