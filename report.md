@@ -1,6 +1,6 @@
 # Live attack report
 
-2026-11-29T18:28:46.361Z
+2026-11-29T18:43:43.739Z
 
 **29/29 passed**
 
@@ -28,10 +28,10 @@
 | PASS | Cannot list photo bucket | 200 | `[]` |
 | PASS | Cannot upload photo | 400 | `{"statusCode":"403","error":"Unauthorized","message":"new row violates row-level security policy","code":"AccessDenied"}` |
 | PASS | GraphQL endpoint gone | 200 | `{"errors": [{"message": "pg_graphql extension is not enabled."}]}` |
-| PASS | Order function: other websites blocked | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
-| PASS | Order function: fake robot-check token refused | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
-| PASS | Order function: no robot-check token refused | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
-| PASS | Order function: honeypot refused | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
-| PASS | Order function: GET refused | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
-| PASS | Order function: huge body refused | 404 | `{"code":"NOT_FOUND","message":"Requested function was not found"}` |
+| PASS | Order function: other websites blocked | 403 | `{"ok":false,"error":"Forbidden."}` |
+| PASS | Order function: fake robot-check token refused | 403 | `{"ok":false,"error":"The security check failed. Please refresh the page and try again."}` |
+| PASS | Order function: no robot-check token refused | 400 | `{"ok":false,"error":"Please complete the security check."}` |
+| PASS | Order function: honeypot refused | 400 | `{"ok":false,"error":"Invalid request."}` |
+| PASS | Order function: GET refused | 405 | `{"ok":false,"error":"Method not allowed."}` |
+| PASS | Order function: huge body refused | 413 | `{"ok":false,"error":"Request too large."}` |
 | PASS | Website is up with CSP | 200 | `<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-sca` |
