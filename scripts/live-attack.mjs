@@ -1,5 +1,6 @@
 // Probes the LIVE Supabase project the way an attacker with the public key would.
 // Every write attempted here must be refused. Prints a markdown report.
+// (Re-run after each order-function deploy.)
 const URL = 'https://oneqzqweuiedmhunrfog.supabase.co';
 const KEY = 'sb_publishable_TFnRDp0FHmDuf2JH-49_nQ_8jgdF7Po';
 const SITE = 'https://abdvllah6323.github.io/salim-zamani/';
