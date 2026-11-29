@@ -13,6 +13,7 @@ alter table public.orders add column if not exists ip_hash text
 create index if not exists orders_ip_idx on public.orders (ip_hash, created_at);
 
 drop function if exists public.place_order(jsonb, jsonb);
+drop function if exists public.place_order(jsonb, jsonb, text);
 
 create or replace function public.place_order(p_customer jsonb, p_items jsonb, p_ip_hash text default null)
 returns table (order_id uuid, order_ref text, total_ngn bigint, items jsonb)

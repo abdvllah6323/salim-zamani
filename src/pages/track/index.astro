@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+const b = import.meta.env.BASE_URL;
+---
+<Base title="Track your order · Salim Zamani Furnitures" active="track" noindex>
+  <section class="wrap cart-page track">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={b}>Home</a><span aria-hidden="true">/</span><span>Track order</span></nav>
+
+    <!-- one order -->
+    <div id="one" hidden>
+      <div class="trk-head">
+        <div>
+          <h1 class="page-title" id="t-title">Your order</h1>
+          <p class="muted" id="t-sub"><span class="sk-line w40"></span></p>
+        </div>
+        <button class="btn btn-soft" id="t-refresh" type="button"><Icon name="refresh" class="" /> Refresh</button>
+      </div>
+      <div class="cart-grid">
+        <ol class="timeline glass" id="timeline" aria-label="Order progress">
+          <li class="step sk"><span class="dot"></span><div><span class="sk-line w40"></span><span class="sk-line w80"></span></div></li>
+          <li class="step sk"><span class="dot"></span><div><span class="sk-line w40"></span><span class="sk-line w80"></span></div></li>
+          <li class="step sk"><span class="dot"></span><div><span class="sk-line w40"></span><span class="sk-line w80"></span></div></li>
+          <li class="step sk"><span class="dot"></span><div><span class="sk-line w40"></span><span class="sk-line w80"></span></div></li>
+        </ol>
+        <aside class="summary glass" aria-label="Order details">
+          <h2>Order details</h2>
+          <ul class="co-items" id="t-items"><li class="co-item sk"><span class="sk-line w80"></span></li><li class="co-item sk"><span class="sk-line w80"></span></li></ul>
+          <dl><div class="total"><dt>Total</dt><dd id="t-total"><span class="sk-line w40 inline"></span></dd></div></dl>
+          <a class="btn btn-add btn-wide" id="t-wa" href="#" rel="noopener noreferrer" target="_blank"><Icon name="chat" class="" /> Ask about this order</a>
+          <p class="fine"><Icon name="shield" />This page is private to you. Keep the link to check your order anytime.</p>
+        </aside>
+      </div>
+    </div>
+
+    <!-- list of orders from this device -->
+    <div id="list" hidden>
+      <h1 class="page-title">Track your order</h1>
+      <div class="state-inline" id="list-empty" hidden>
+        <p>No orders from this phone yet. If you ordered on another device, open the tracking link you saved there, or paste it below.</p>
+      </div>
+      <ul class="mine" id="mine"></ul>
+      <form class="co-card glass paste" id="paste" novalidate>
+        <label for="paste-in">Have a tracking link?</label>
+        <div class="trackrow"><input id="paste-in" inputmode="url" autocomplete="off" placeholder="Paste your tracking link" /><button class="btn btn-dark" type="submit">Open</button></div>
+        <p class="err" id="paste-err"></p>
+      </form>
+    </div>
+
+    <div class="state" id="state-missing" hidden>
+      <Icon name="alert" />
+      <h2>We couldn't find this order</h2>
+      <p>Check that you opened the full link. If you still can't see it, message us on WhatsApp with your order number.</p>
+      <a class="btn btn-dark" id="missing-wa" href="#" rel="noopener noreferrer" target="_blank"><Icon name="chat" class="" /> Message us</a>
+    </div>
+    <div class="state" id="state-error" hidden>
+      <Icon name="alert" />
+      <h2>We couldn't load your order</h2>
+      <p>Please check your internet connection and try again.</p>
+      <button class="btn btn-dark" id="retry" type="button">Try again</button>
+    </div>
+  </section>
+  <script src="../../scripts/track.ts"></script>
+</Base>

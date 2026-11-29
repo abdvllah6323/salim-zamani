@@ -45,6 +45,9 @@ await probe('Anonymous sign-in disabled', `${URL}/auth/v1/signup`, { method: 'PO
 await probe('Cannot list photo bucket', `${URL}/storage/v1/object/list/product-images`, { method: 'POST', body: JSON.stringify({ prefix: '', limit: 100 }) }, refusedOrEmpty);
 await probe('Cannot upload photo', `${URL}/storage/v1/object/product-images/products/${fakeUuid}/probe.png`, { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: 'x' }, refused);
 await probe('GraphQL endpoint gone', `${URL}/graphql/v1`, { method: 'POST', body: JSON.stringify({ query: '{ __typename }' }) }, (s, b) => s >= 400 || /error/i.test(b));
+await probe('Tracking: random token finds nothing', `${R}/rpc/track_order`, { method: 'POST', body: JSON.stringify({ p_token: 'f'.repeat(64) }) }, (s, b) => (s === 200 && b.trim() === '[]') || s === 404);
+await probe('Tracking: injection attempt finds nothing', `${R}/rpc/track_order`, { method: 'POST', body: JSON.stringify({ p_token: "' or 1=1 --" }) }, (s, b) => (s === 200 && b.trim() === '[]') || s === 404);
+await probe('Tracking: cannot list orders by status', `${R}/orders?select=ref,track_token&status=eq.received`, {}, refused);
 const FN = `${URL}/functions/v1/place-order`;
 const goodItem = { product_id: fakeUuid, quantity: 1 };
 const cust = { name: 'Probe Test', phone: '08000000000', address: 'probe address', city: 'Kaduna' };

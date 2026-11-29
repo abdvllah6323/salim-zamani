@@ -34,6 +34,7 @@ const links = [
   </div>
   <nav class="drawer" id="drawer" aria-label="Mobile">
     {links.map(([k, label, href]) => <a class={k === active ? 'on' : undefined} href={href}><span>{label}</span><Icon name="right" /></a>)}
+    <a class={active === 'track' ? 'on' : undefined} href={`${b}track/`}><span>Track an order</span><Icon name="right" /></a>
   </nav>
 </header>
 <div class="scrim" id="scrim" aria-hidden="true"></div>

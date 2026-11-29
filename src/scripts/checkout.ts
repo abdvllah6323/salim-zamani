@@ -1,7 +1,8 @@
 import { getCart, clearCart } from '../lib/cart';
 import { getProductsByIds, imageUrl, type Product } from '../lib/catalog';
 import { ORDER_FUNCTION_URL, SUPABASE_PUBLISHABLE_KEY, TURNSTILE_SITE_KEY, waLink } from '../lib/config';
-import { el, icon, naira, fadeImg } from './ui';
+import { el, icon, naira, fadeImg, toast } from './ui';
+import { saveOrder, trackHref, isToken } from '../lib/orders';
 
 declare global {
   interface Window { turnstile?: { render: (el: HTMLElement, o: Record<string, unknown>) => string; reset: (id?: string) => void } }
@@ -74,7 +75,7 @@ function customer() {
   return { name: val('name'), phone: val('phone'), email: val('email'), address: val('address'), city: val('city'), note: val('note') };
 }
 
-function whatsappText(ref?: string) {
+function whatsappText(ref?: string, trackUrl?: string) {
   const c = customer();
   const ls = lines();
   const total = ls.reduce((s, l) => s + l.p.price_ngn * l.qty, 0);
@@ -89,6 +90,7 @@ function whatsappText(ref?: string) {
     ...(c.phone ? [`Phone: ${c.phone}`] : []),
     `Address: ${c.address}, ${c.city}`,
     ...(c.note ? [`Note: ${c.note}`] : []),
+    ...(trackUrl ? ['', `Track my order: ${trackUrl}`] : []),
   ].join('\n');
 }
 
@@ -143,12 +145,12 @@ async function submit(e: Event) {
     website: (form.elements.namedItem('website') as HTMLInputElement).value,
   };
   try {
-    let res: { ok: boolean; ref?: string; total_ngn?: number; items?: any[]; error?: string };
+    let res: { ok: boolean; ref?: string; total_ngn?: number; items?: any[]; error?: string; track?: string };
     let status = 200;
     if (DEMO) {
       await new Promise((r) => setTimeout(r, 900));
       const ls = lines();
-      res = { ok: true, ref: 'SZ-DEMO0000', total_ngn: ls.reduce((s, l) => s + l.p.price_ngn * l.qty, 0),
+      res = { ok: true, track: '0'.repeat(64), ref: 'SZ-DEMO0000', total_ngn: ls.reduce((s, l) => s + l.p.price_ngn * l.qty, 0),
         items: ls.map((l) => ({ name: l.p.name, quantity: l.qty, line_total_ngn: l.p.price_ngn * l.qty })) };
     } else {
       const r = await fetch(ORDER_FUNCTION_URL, {
@@ -165,7 +167,7 @@ async function submit(e: Event) {
         : status >= 500 ? 'We could not place your order. Please try again or send it on WhatsApp.' : 'Something went wrong. Please try again.';
       throw new Error('order failed');
     }
-    showDone(res.ref, Number(res.total_ngn), Array.isArray(res.items) ? res.items : []);
+    showDone(res.ref, Number(res.total_ngn), Array.isArray(res.items) ? res.items : [], isToken(res.track) ? res.track : '');
   } catch (err) {
     if (!msg.textContent) msg.textContent = 'We could not reach the shop. Check your connection and try again, or send your order on WhatsApp.';
     token = '';
@@ -178,9 +180,20 @@ async function submit(e: Event) {
   }
 }
 
-function showDone(ref: string, total: number, items: any[]) {
+function showDone(ref: string, total: number, items: any[], token: string) {
   const c = customer();
-  $('done-wa').setAttribute('href', waLink(whatsappText(ref)));
+  const url = token ? new URL(trackHref(token), location.origin).href : '';
+  if (token) {
+    saveOrder(ref, token);
+    $<HTMLAnchorElement>('done-track').href = trackHref(token);
+    $('done-link').textContent = url;
+    $('done-trackbox').hidden = false;
+    $('done-copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(url); toast('Tracking link copied'); }
+      catch { toast('Press and hold the link to copy it'); }
+    });
+  }
+  $('done-wa').setAttribute('href', waLink(whatsappText(ref, url)));
   clearCart();
   $('co-main').hidden = true;
   document.querySelector('.page-title')!.textContent = 'Thank you!';

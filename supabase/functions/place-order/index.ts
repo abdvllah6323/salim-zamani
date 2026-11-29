@@ -11,12 +11,15 @@
 //
 // Secrets (Supabase Dashboard → Edge Functions → Secrets), never in this repo:
 //   TURNSTILE_SECRET_KEY, RESEND_API_KEY, OWNER_EMAIL, IP_SALT
+// Optional, only once the owner has a verified domain in Resend:
+//   CUSTOMER_EMAILS=on, FROM_EMAIL (e.g. orders@hisdomain.com)
 // Provided automatically by Supabase: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 import { createClient } from 'npm:@supabase/supabase-js@2.119.2';
 
 const ALLOWED_ORIGINS = new Set(['https://abdvllah6323.github.io']);
 const SITE_HOSTNAME = 'abdvllah6323.github.io';
 const ADMIN_URL = 'https://abdvllah6323.github.io/salim-zamani/admin/';
+const TRACK_URL = 'https://abdvllah6323.github.io/salim-zamani/track/?t=';
 const MAX_BODY = 8 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PHONE = /^\+?[0-9][0-9 ()-]{6,19}$/;
@@ -135,6 +138,29 @@ ${c.note ? `<h3 style="margin:20px 0 6px">Note</h3><p style="margin:0;white-spac
   }
 }
 
+/** Customer confirmation email. Off unless CUSTOMER_EMAILS=on and FROM_EMAIL is a verified-domain address. */
+async function emailCustomer(ref: string, total: number, items: any[], c: Customer, token: string) {
+  const key = env('RESEND_API_KEY'), from = env('FROM_EMAIL');
+  if (env('CUSTOMER_EMAILS') !== 'on' || !key || !from || !c.email) return;
+  const link = TRACK_URL + token;
+  const rows = items.map((i) => `<li>${esc(String(i.quantity))} × ${esc(String(i.name))}</li>`).join('');
+  const html = `<div style="font-family:Arial,sans-serif;max-width:560px;color:#1f1814">
+<h2 style="margin:0 0 6px">Thank you, ${esc(c.name.split(' ')[0])}!</h2>
+<p style="margin:0 0 14px">We have received your order <b>${esc(ref)}</b>. We will contact you on ${esc(c.phone)} to confirm the price, payment and delivery. No payment has been taken.</p>
+<ul style="padding-left:18px;line-height:1.7">${rows}</ul><p><b>Total: ${esc(naira(total))}</b></p>
+<p style="margin:22px 0"><a href="${esc(link)}" style="background:#1c1612;color:#f7f1e9;padding:12px 20px;border-radius:999px;text-decoration:none">Track your order</a></p>
+<p style="color:#6d6056;font-size:13px">Salim Zamani Furnitures · Kaduna, Nigeria</p></div>`;
+  try {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: `Salim Zamani Furnitures <${from}>`, to: [c.email], subject: `Order ${ref} received`, html,
+        text: `Thank you! Order ${ref} received. Total ${naira(total)}. Track it here: ${link}` }),
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch (e) { console.error('customer email error', String(e)); }
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin');
   if (req.method === 'OPTIONS') return new Response(null, { status: origin && ALLOWED_ORIGINS.has(origin) ? 204 : 403, headers: headers(origin) });
@@ -173,6 +199,10 @@ Deno.serve(async (req) => {
   const row = Array.isArray(data) ? data[0] : data;
   if (!row?.order_ref) return fail(origin, 500, 'We could not place your order. Please try again or order on WhatsApp.');
   const items = Array.isArray(row.items) ? row.items : [];
-  await emailOwner(row.order_ref, Number(row.total_ngn), items, v.customer);
-  return reply(origin, 200, { ok: true, ref: row.order_ref, total_ngn: Number(row.total_ngn), items });
+  const token = /^[0-9a-f]{64}$/.test(String(row.track_token ?? '')) ? String(row.track_token) : '';
+  await Promise.all([
+    emailOwner(row.order_ref, Number(row.total_ngn), items, v.customer),
+    token ? emailCustomer(row.order_ref, Number(row.total_ngn), items, v.customer, token) : Promise.resolve(),
+  ]);
+  return reply(origin, 200, { ok: true, ref: row.order_ref, total_ngn: Number(row.total_ngn), items, track: token });
 });

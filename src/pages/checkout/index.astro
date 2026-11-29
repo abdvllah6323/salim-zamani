@@ -76,15 +76,20 @@ const b = import.meta.env.BASE_URL;
       <a class="btn btn-dark" href={`${b}shop/`}>Go to the shop</a>
     </div>
 
-    <div class="done glass" id="done" hidden tabindex="-1">
+    <div class="order-done glass" id="done" hidden tabindex="-1">
       <div class="done-tick" aria-hidden="true"><Icon name="check2" /></div>
       <h2>Order received</h2>
       <p class="done-ref">Order number <strong id="done-ref"></strong></p>
       <p id="done-msg"></p>
       <ul class="co-items" id="done-items"></ul>
       <p class="done-total">Total <strong id="done-total"></strong></p>
+      <div class="trackbox" id="done-trackbox" hidden>
+        <p><strong>Follow your order anytime</strong><br /><span class="muted">Save this private link. It shows every step, from received to delivered.</span></p>
+        <div class="trackrow"><code id="done-link"></code><button class="iconbtn" id="done-copy" type="button" aria-label="Copy tracking link"><Icon name="copy" /></button></div>
+        <a class="btn btn-add btn-wide" id="done-track" href="#"><Icon name="truck" class="" /> Track my order</a>
+      </div>
       <div class="done-actions">
-        <a class="btn btn-soft" id="done-wa" href="#" rel="noopener noreferrer" target="_blank"><Icon name="chat" class="" /> Also message us on WhatsApp</a>
+        <a class="btn btn-soft" id="done-wa" href="#" rel="noopener noreferrer" target="_blank"><Icon name="chat" class="" /> Send it to us on WhatsApp too</a>
         <a class="btn btn-dark" href={`${b}shop/`}>Continue shopping</a>
       </div>
     </div>

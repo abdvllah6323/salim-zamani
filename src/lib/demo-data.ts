@@ -42,3 +42,16 @@ if (import.meta.env.PUBLIC_DEMO_XSS === '1') {
 }
 
 export default { categories, products };
+
+// Local preview of the tracking page: the token's first hex digit picks the status.
+export function demoTracked(token: string) {
+  const status = (['received', 'approved', 'delivered', 'cancelled'] as const)[parseInt(token[0], 16) % 4];
+  return {
+    order_ref: 'SZ-DEMO0000', status, created_at: '2026-11-29T19:05:00Z',
+    approved_at: status === 'approved' || status === 'delivered' ? '2026-11-29T21:40:00Z' : null,
+    cancelled_at: status === 'cancelled' ? '2026-11-29T21:40:00Z' : null,
+    delivered_at: status === 'delivered' ? '2026-12-01T13:15:00Z' : null,
+    total_ngn: 2240000, first_name: 'Ada',
+    items: [{ name: 'Sample: Mustard lounge sofa', quantity: 2, line_total_ngn: 1700000 }, { name: 'Sample: Carved-panel wardrobe', quantity: 1, line_total_ngn: 540000 }],
+  };
+}
