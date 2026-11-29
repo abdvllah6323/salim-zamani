@@ -9,6 +9,10 @@ on:
       - scripts/live-attack.mjs
       - supabase/**
       - .github/workflows/live-attack.yml
+  workflow_run:
+    workflows: ['Test and deploy']
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '41 4 * * 1'   # every Monday
   workflow_dispatch:
