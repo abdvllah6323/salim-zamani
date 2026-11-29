@@ -1,8 +1,8 @@
 # Live attack report
 
-2026-11-29T15:33:41.352Z
+2026-11-29T15:43:01.663Z
 
-**20/21 passed**
+**21/21 passed**
 
 | Result | Check | HTTP | Response |
 |---|---|---|---|
@@ -26,4 +26,4 @@
 | PASS | Cannot list photo bucket | 200 | `[]` |
 | PASS | Cannot upload photo | 400 | `{"statusCode":"403","error":"Unauthorized","message":"new row violates row-level security policy","code":"AccessDenied"}` |
 | PASS | GraphQL endpoint gone | 200 | `{"errors": [{"message": "pg_graphql extension is not enabled."}]}` |
-| **FAIL** | Website is up with CSP | 200 | `<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>S` |
+| PASS | Website is up with CSP | 200 | `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="r` |
