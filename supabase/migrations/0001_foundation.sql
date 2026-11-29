@@ -42,6 +42,7 @@ create table if not exists private.admins (
   user_id    uuid primary key references auth.users (id) on delete cascade,
   created_at timestamptz not null default now()
 );
+alter table private.admins enable row level security;     -- no policies: only definer functions read it
 revoke all on private.admins from public, anon, authenticated;
 
 create or replace function private.is_admin()
@@ -70,6 +71,7 @@ create table if not exists private.audit_log (
   old_row    jsonb,
   new_row    jsonb
 );
+alter table private.audit_log enable row level security;  -- no policies: only the audit trigger writes it
 revoke all on private.audit_log from public, anon, authenticated;
 
 create or replace function private.audit()
