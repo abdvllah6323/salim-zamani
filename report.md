@@ -1,8 +1,8 @@
 # Live attack report
 
-2026-11-29T18:54:29.337Z
+2026-11-29T19:35:44.631Z
 
-**29/29 passed**
+**32/32 passed**
 
 | Result | Check | HTTP | Response |
 |---|---|---|---|
@@ -28,8 +28,11 @@
 | PASS | Cannot list photo bucket | 200 | `[]` |
 | PASS | Cannot upload photo | 400 | `{"statusCode":"403","error":"Unauthorized","message":"new row violates row-level security policy","code":"AccessDenied"}` |
 | PASS | GraphQL endpoint gone | 200 | `{"errors": [{"message": "pg_graphql extension is not enabled."}]}` |
+| PASS | Tracking: random token finds nothing | 404 | `{"code":"PGRST202","details":"Searched for the function public.track_order with parameter p_token or with a single unnamed json/jsonb parame` |
+| PASS | Tracking: injection attempt finds nothing | 404 | `{"code":"PGRST202","details":"Searched for the function public.track_order with parameter p_token or with a single unnamed json/jsonb parame` |
+| PASS | Tracking: cannot list orders by status | 400 | `{"code":"42703","details":null,"hint":null,"message":"column orders.track_token does not exist"}` |
 | PASS | Order function: other websites blocked | 403 | `{"ok":false,"error":"Forbidden."}` |
-| PASS | Order function: fake robot-check token refused | 403 | `{"ok":false,"error":"The security check failed. Please refresh the page and try again. (invalid-input-secret)"}` |
+| PASS | Order function: fake robot-check token refused | 403 | `{"ok":false,"error":"The security check failed. Please refresh the page and try again. (invalid-input-response)"}` |
 | PASS | Order function: no robot-check token refused | 400 | `{"ok":false,"error":"Please complete the security check."}` |
 | PASS | Order function: honeypot refused | 400 | `{"ok":false,"error":"Invalid request."}` |
 | PASS | Order function: GET refused | 405 | `{"ok":false,"error":"Method not allowed."}` |
