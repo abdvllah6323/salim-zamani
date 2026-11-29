@@ -29,6 +29,15 @@ export function icon(name: string, cls = 'ic') {
 
 export const productHref = (id: string) => `${BASE}product/?id=${encodeURIComponent(id)}`;
 
+/** Plain taps open the quick view; ctrl/cmd/middle-click still open the full page. */
+function quickOpen(link: HTMLAnchorElement, p: Product, cat?: Category) {
+  link.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    import('./quickview').then((m) => m.openQuickView(p, cat)).catch(() => { location.href = link.href; });
+  });
+}
+
 export function productCard(p: Product, cats?: Map<number, Category>) {
   const card = el('article', 'pcard');
   const link = el('a', 'pcard-link', null, { href: productHref(p.id), 'aria-label': p.name });
@@ -45,8 +54,10 @@ export function productCard(p: Product, cats?: Map<number, Category>) {
   }
   link.append(ph);
   card.append(link);
-  const cat = p.category_id != null ? cats?.get(p.category_id)?.name : undefined;
+  const catObj = p.category_id != null ? cats?.get(p.category_id) : undefined;
+  const cat = catObj?.name;
   if (cat) card.append(el('span', 'pcard-cat glass', cat));
+  quickOpen(link, p, catObj);
   const info = el('div', 'pcard-info glass');
   const txt = el('div', 'pcard-txt');
   txt.append(el('h3', null, p.name), el('span', 'pcard-price', naira(p.price_ngn)));
@@ -68,7 +79,9 @@ export function featuredCard(p: Product, cats?: Map<number, Category>) {
     img.decoding = 'async';
     ph.append(img);
   } else ph.append(icon('sofa', 'ic pcard-noimg'));
-  const cat = p.category_id != null ? cats?.get(p.category_id)?.name : undefined;
+  const catObj = p.category_id != null ? cats?.get(p.category_id) : undefined;
+  const cat = catObj?.name;
+  quickOpen(link, p, catObj);
   const bd = el('div', 'fcard-bd');
   if (cat) bd.append(el('span', 'fcard-cat', cat));
   bd.append(el('h3', null, p.name));

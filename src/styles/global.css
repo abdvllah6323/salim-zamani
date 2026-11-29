@@ -538,3 +538,55 @@ a,button,[role="option"],summary{touch-action:manipulation;-webkit-user-select:n
 /* cart button on dark cards: gold so it stands out */
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fcard .addbtn{background:linear-gradient(145deg,#d3a066,#a8743f);color:#1c1612}}
 :root[data-theme=dark] .fcard .addbtn{background:linear-gradient(145deg,#d3a066,#a8743f);color:#1c1612}
+
+/* ---------- quick view ---------- */
+html.qv-lock{overflow:hidden}
+html.qv-lock body{padding-right:var(--sbw,0)}
+.qv{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+.qv-backdrop{position:absolute;inset:0;background:rgba(18,12,8,.42);-webkit-backdrop-filter:blur(10px) saturate(120%);backdrop-filter:blur(10px) saturate(120%);opacity:0;transition:opacity .38s ease}
+.qv.open .qv-backdrop{opacity:1}
+.qv-panel{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);width:min(1000px,100%);max-height:min(680px,calc(100dvh - 48px));border-radius:30px;overflow:hidden;
+ background:light-dark(rgba(255,250,244,.9),rgba(30,24,19,.9));border:1px solid var(--glass-edge);box-shadow:0 40px 90px -30px rgba(10,6,3,.6),inset 0 1px 0 rgba(255,255,255,.4);
+ -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+ opacity:0;transform:translateY(16px) scale(.96);transition:opacity .32s ease,transform .45s cubic-bezier(.2,.9,.25,1.05)}
+.qv.open .qv-panel{opacity:1;transform:none}
+.qv-grab{display:none}
+.qv-close{position:absolute;top:14px;right:14px;z-index:3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#1f1814;
+ background:rgba(255,250,244,.7);border:1px solid rgba(255,255,255,.8);box-shadow:0 6px 18px -6px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .2s}
+.qv-close:active{transform:scale(.88)}
+@media(hover:hover){.qv-close:hover{transform:rotate(90deg)}}
+.qv-media{position:relative;background:var(--panel);min-height:0}
+.qv-track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.qv-track::-webkit-scrollbar{display:none}
+.qv-slide{flex:0 0 100%;scroll-snap-align:start;display:grid;place-items:center;min-height:100%}
+.qv-slide img{width:100%;height:100%;object-fit:cover}
+.qv-dots{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:6px}
+.qv-dots span{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.6);transition:width .3s,background .3s}
+.qv-dots span.on{width:22px;background:#fff}
+.qv-body{display:flex;flex-direction:column;gap:12px;padding:34px 30px 28px;overflow-y:auto;overscroll-behavior:contain}
+.qv-cat{font-size:14px;font-weight:500;color:var(--gold-ink)}
+.qv-body h2{font-size:clamp(26px,3vw,36px);padding-right:44px}
+.qv-price{margin:0;font:700 26px "DM Sans",sans-serif;color:var(--gold-ink);white-space:nowrap}
+.qv-desc{white-space:pre-line;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
+.qv-body .buy-row{margin-top:6px}
+.qv-full{display:inline-flex;align-items:center;gap:8px;align-self:center;padding:10px;font-size:14px;color:var(--muted)}
+.qv-full svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.qv-full:hover{color:var(--ink)}
+.qv .btn-soft svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+
+@media(max-width:600px){
+ .qv{padding:0;align-items:flex-end}
+ .qv-panel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);width:100%;max-height:92dvh;border-radius:28px 28px 0 0;border-bottom:0;
+  opacity:1;transform:translateY(100%);transition:transform .42s cubic-bezier(.2,.9,.25,1)}
+ .qv.open .qv-panel{transform:none}
+ .qv-panel.dragging{transition:none}
+ .qv-grab{display:block;position:absolute;top:8px;left:50%;z-index:3;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+ .qv-media{aspect-ratio:1/0.85}
+ .qv-close{top:16px;right:14px;width:40px;height:40px}
+ .qv-body{padding:20px 18px calc(18px + env(safe-area-inset-bottom));gap:10px}
+ .qv-body h2{font-size:26px;padding-right:0}
+ .qv-price{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){.qv-panel,.qv-backdrop{transition:none}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn-add{background:linear-gradient(145deg,#d3a066,#a8743f);color:#1c1612}}
+:root[data-theme=dark] .btn-add{background:linear-gradient(145deg,#d3a066,#a8743f);color:#1c1612}
