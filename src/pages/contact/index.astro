@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { BUSINESS, waLink } from '../../lib/config';
+const b = import.meta.env.BASE_URL;
+const ext = { rel: 'noopener noreferrer', target: '_blank' };
+const tel = `+${BUSINESS.whatsapp}`;
+---
+<Base title="Contact · Salim Zamani Furnitures" description="WhatsApp, call or email Salim Zamani Furnitures in Kaduna, Nigeria." active="contact">
+  <section class="wrap page-body contact-page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={b}>Home</a><span aria-hidden="true">/</span><span>Contact</span></nav>
+    <h1 class="page-title">Talk to us</h1>
+    <p class="lede">The fastest way to reach us is WhatsApp. We're based in {BUSINESS.location}.</p>
+
+    <a class="contact-hero glass" href={waLink()} {...ext}>
+      <span class="ch-ic"><Icon name="chat" /></span>
+      <span class="ch-txt"><b>WhatsApp</b><span>{BUSINESS.whatsappDisplay}</span></span>
+      <span class="btn btn-gold">Chat now</span>
+    </a>
+
+    <ul class="contact-grid">
+      <li><a class="cg glass" href={`tel:${tel}`}><Icon name="phone" /><b>Call</b><span>{BUSINESS.whatsappDisplay}</span></a></li>
+      <li><a class="cg glass" href={`mailto:${BUSINESS.email}`}><Icon name="mail" /><b>Email</b><span class="break">{BUSINESS.email}</span></a></li>
+      <li><a class="cg glass" href={BUSINESS.instagram} {...ext}><Icon name="ig" /><b>Instagram</b><span>{BUSINESS.instagramHandle}</span></a></li>
+      <li><a class="cg glass" href={BUSINESS.tiktok} {...ext}><Icon name="tiktok" /><b>TikTok</b><span>{BUSINESS.tiktokHandle}</span></a></li>
+      <li><div class="cg glass"><Icon name="pin" /><b>Location</b><span>{BUSINESS.location}</span></div></li>
+      <li><a class="cg glass" href={`${b}track/`}><Icon name="truck" /><b>Track an order</b><span>See your order's progress</span></a></li>
+    </ul>
+  </section>
+</Base>

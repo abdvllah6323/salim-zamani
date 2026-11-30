@@ -189,6 +189,81 @@ function addBackupDevice() {
   });
 }
 
+function strength(pw: string, email: string): string {
+  if (pw.length < 12) return 'Use at least 12 characters.';
+  if (pw.length > 72) return 'Use 72 characters or fewer.';
+  if (!/[a-z]/i.test(pw) || !/\d/.test(pw)) return 'Mix letters and numbers.';
+  const local = email.split('@')[0].toLowerCase();
+  if (local.length > 3 && pw.toLowerCase().includes(local)) return "Don't use your email in the password.";
+  if (/^(.)\1+$/.test(pw) || /(password|123456|qwerty|salim|zamani|furniture)/i.test(pw)) return 'That password is too easy to guess.';
+  return '';
+}
+
+function changePassword() {
+  let step: 'form' | 'code' | 'done' = 'form';
+  sheet('Change password', (body, close) => {
+    const field = (label: string, id: string, auto: string) => {
+      const f = el('div', 'a-field');
+      const i = el('input', null, null, { id, type: 'password', autocomplete: auto, maxlength: '72' }) as HTMLInputElement;
+      f.append(el('label', null, label, { for: id }), i);
+      return { f, i };
+    };
+    const cur = field('Current password', 'cp-cur', 'current-password');
+    const nw = field('New password', 'cp-new', 'new-password');
+    const again = field('Type the new password again', 'cp-again', 'new-password');
+    const hint = el('p', 'muted small', 'At least 12 characters, with letters and numbers. A short sentence works well, e.g. "my blue gate 1984".');
+    const group = el('div', 'otp');
+    for (let i = 0; i < 6; i++) group.append(el('input', null, null, { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '1', 'aria-label': `Digit ${i + 1}` }));
+    const codeBox = el('div', 'cp-code');
+    codeBox.append(el('p', 'sheet-text', 'Now enter the 6-digit code from your authenticator app.'), group);
+    codeBox.hidden = true;
+    const err = el('p', 'a-err', null, { role: 'alert' });
+    const go = button('Continue', 'a-btn gold wide');
+    body.append(cur.f, nw.f, again.f, hint, codeBox, err, go);
+    const otp = otpInputs(group, () => go.click());
+    let next = '';
+    go.addEventListener('click', async () => {
+      err.textContent = '';
+      if (step === 'form') {
+        next = nw.i.value;
+        const weak = strength(next, await api.userEmail());
+        if (!cur.i.value) { err.textContent = 'Enter your current password.'; cur.i.focus(); return; }
+        if (weak) { err.textContent = weak; nw.i.focus(); return; }
+        if (next !== again.i.value) { err.textContent = "The two new passwords don't match."; again.i.focus(); return; }
+        if (next === cur.i.value) { err.textContent = 'The new password must be different.'; nw.i.focus(); return; }
+        busy(go, true, 'Checking…');
+        try {
+          await api.checkPassword(cur.i.value);
+          step = 'code';
+          cur.f.hidden = nw.f.hidden = again.f.hidden = hint.hidden = true;
+          codeBox.hidden = false;
+          busy(go, false);
+          go.replaceChildren(el('span', null, 'Change password'));
+          otp.focus();
+        } catch (e) { err.textContent = friendly(e); busy(go, false); }
+        cur.i.value = '';
+        return;
+      }
+      if (step === 'code') {
+        busy(go, true, 'Changing…');
+        try {
+          await api.verifyAnyFactor(otp.value());
+          await api.setNewPassword(next);
+          next = '';
+          step = 'done';
+          toast('Password changed. Other devices were signed out.');
+          close();
+        } catch (e) { err.textContent = friendly(e); otp.shake(); otp.clear(); busy(go, false); }
+      }
+    });
+    setTimeout(() => cur.i.focus(), 300);
+  }, {
+    // Closing after the password check but before the code leaves a half-verified session:
+    // send them through the normal code screen.
+    onClose: () => { if (step === 'code') setTimeout(route, 350); },
+  });
+}
+
 async function openApp(expiresAt: string | null) {
   show('app');
   greet();
@@ -199,6 +274,7 @@ async function openApp(expiresAt: string | null) {
     initProducts();
     document.querySelectorAll<HTMLButtonElement>('.tab').forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.tab!)));
     $('add-device').addEventListener('click', addBackupDevice);
+    $('change-pass').addEventListener('click', changePassword);
     $('out').addEventListener('click', async () => { await api.signOut(); location.reload(); });
     $('out-all').addEventListener('click', async () => {
       if (!(await confirmSheet('Sign out on all devices?', 'Every phone or computer signed in to this dashboard will be signed out, including this one.', 'Sign out everywhere', 'danger'))) return;

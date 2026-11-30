@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { waLink } from '../../lib/config';
+const b = import.meta.env.BASE_URL;
+const ext = { rel: 'noopener noreferrer', target: '_blank' };
+const quote = waLink(`Hello Salim Zamani Furnitures, I'd like a quote for house finishing.
+
+Location:
+Type of house (e.g. 3-bedroom flat):
+What I need (painting, windows & doors, blinds, furniture, cleaning):
+When I'd like it done:`);
+const work = [
+  ['roller', 'Painting', 'Painting of the entire building.'],
+  ['window', 'Windows & doors', 'Windows and doors for the whole house.'],
+  ['blinds', 'Blinds', 'Blinds for your windows.'],
+  ['sofa', 'Furniture', 'Beds, wardrobes, sofas, cabinets and more, from our own range.'],
+  ['spark', 'Final cleaning', 'Cleaners finish the entire cleaning of the house.'],
+];
+const steps = [
+  ['Tell us about the house', 'Send the location and what you need on WhatsApp.'],
+  ['Agree the work', 'We agree together what will be done and the price.'],
+  ['We finish it', 'From painting the building up to the last thing.'],
+  ['Move in', 'Your house is clean, furnished and ready.'],
+];
+---
+<Base title="House finishing · Salim Zamani Furnitures" description="Give us a complete house that is totally empty, and we take the contract and finish it, from painting the building up to the last thing. Kaduna, Nigeria." active="services">
+  <section class="img-hero slim">
+    <img src={`${b}img/finish.webp`} alt="" fetchpriority="high" />
+    <div class="wrap"><div class="hero-glass">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href={b}>Home</a><span aria-hidden="true">/</span><span>House finishing</span></nav>
+      <h1>Hand us an empty house. We'll finish it.</h1>
+      <p>One contract, from painting the building up to the last thing.</p>
+      <div class="hero-cta"><a class="btn btn-gold" href={quote} {...ext}><Icon name="chat" class="" /> Request a quote</a></div>
+    </div></div>
+  </section>
+
+  <section class="wrap page-body">
+    <div class="head left"><h2>What the contract covers</h2></div>
+    <ul class="work">
+      {work.map(([ic, t, d]) => (
+        <li class="glass"><span class="work-ic"><Icon name={ic} /></span><div><h3>{t}</h3><p>{d}</p></div></li>
+      ))}
+    </ul>
+
+    <div class="head left"><h2>How it works</h2></div>
+    <ol class="flow">
+      {steps.map(([t, d], i) => (
+        <li><span class="flow-n" aria-hidden="true">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>
+      ))}
+    </ol>
+
+    <div class="wa">
+      <div><h2>Ready to finish your house?</h2><p>Tap below. WhatsApp opens with a short form for you to fill in.</p></div>
+      <a class="btn btn-dark" href={quote} {...ext}><Icon name="chat" class="" /> Request a quote on WhatsApp</a>
+    </div>
+  </section>
+</Base>

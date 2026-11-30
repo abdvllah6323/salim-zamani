@@ -69,6 +69,36 @@ export async function removeFactor(factorId: string) {
   const { error } = await supabase.auth.mfa.unenroll({ factorId });
   if (error) fail(error);
 }
+/**
+ * Password change, guarded three ways: the current password is checked by signing in again,
+ * a fresh authenticator code is required, and every other signed-in device is then signed out.
+ * Step 1 (checkPassword) can leave the session at aal1 until step 2 succeeds; the caller handles that.
+ */
+export async function checkPassword(current: string) {
+  if (DEMO) return (await m()).checkPassword(current);
+  const email = await userEmail();
+  const { error } = await supabase.auth.signInWithPassword({ email, password: current });
+  if (error) throw new Error(/invalid/i.test(error.message) ? 'Your current password is wrong.' : error.message);
+}
+export async function verifyAnyFactor(code: string) {
+  if (!/^\d{6}$/.test(code)) throw new Error('Enter the 6-digit code.');
+  if (DEMO) return (await m()).verify(code);
+  const fs = (await factors()).filter((f) => f.status === 'verified');
+  let last: unknown = null;
+  for (const f of fs) {
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: f.id, code });
+    if (!error) return;
+    last = error;
+  }
+  fail(last ?? new Error('Invalid code'));
+}
+export async function setNewPassword(next: string) {
+  if (DEMO) return;
+  const { error } = await supabase.auth.updateUser({ password: next });
+  if (error) fail(error);
+  await supabase.auth.signOut({ scope: 'others' });
+}
+
 export async function userEmail() {
   if (DEMO) return 'salimzamanifurnitures@gmail.com';
   const { data } = await supabase.auth.getUser();

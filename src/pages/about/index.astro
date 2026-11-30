@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { BUSINESS, waLink } from '../../lib/config';
+const b = import.meta.env.BASE_URL;
+const ext = { rel: 'noopener noreferrer', target: '_blank' };
+const makes = [
+  ['beds', 'Beds & bed frames', 'cat-beds'], ['sofas', 'Sofas', 'cat-sofa'], ['chairs', 'Chairs', 'cat-chairs'],
+  ['wardrobes', 'Wardrobes', 'cat-wardrobe'],
+];
+const more = [
+  ['shelves', 'Shelves & bookshelves'], ['coffee-tables', 'Coffee tables'], ['consoles', 'Consoles'],
+  ['kitchen-cabinets', 'Kitchen cabinets'], ['doors-drawers', 'Doors & drawers'],
+];
+---
+<Base title="About · Salim Zamani Furnitures" description="Salim Zamani Furnitures deals in all kinds of house furnishing and interior decoration in Kaduna, and takes complete house finishing contracts." active="about">
+  <section class="img-hero slim">
+    <img src={`${b}img/g2.webp`} alt="" fetchpriority="high" />
+    <div class="wrap"><div class="hero-glass">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href={b}>Home</a><span aria-hidden="true">/</span><span>About</span></nav>
+      <h1>Style. Comfort. Elegance.</h1>
+      <p>Salim Zamani Furnitures, Kaduna.</p>
+    </div></div>
+  </section>
+
+  <section class="wrap page-body">
+    <div class="about-lead">
+      <p class="big">We deal in all kinds of house furnishing and interior decoration, from beds and wardrobes to doors and kitchen cabinets.</p>
+      <p>And when you have a house that is still empty, we take the whole finishing contract and finish it for you, from painting the building up to the last thing.</p>
+    </div>
+
+    <div class="head left"><h2>What we make</h2></div>
+    <div class="makes">
+      {makes.map(([slug, name, img]) => (
+        <a class="make" href={`${b}shop/?category=${slug}`}>
+          <span class="make-ph"><img src={`${b}img/${img}.webp`} alt="" loading="lazy" /></span>
+          <span>{name}</span>
+        </a>
+      ))}
+    </div>
+    <div class="make-more">
+      {more.map(([slug, name]) => <a class="chip" href={`${b}shop/?category=${slug}`}>{name}</a>)}
+    </div>
+
+    <div class="two-ways">
+      <a class="way glass" href={`${b}shop/`}>
+        <Icon name="sofa" />
+        <h3>Furniture & decoration</h3>
+        <p>Browse the collection and order on the website or on WhatsApp.</p>
+        <span class="way-go">Go to the shop <Icon name="arrow" class="" /></span>
+      </a>
+      <a class="way glass" href={`${b}services/`}>
+        <Icon name="roller" />
+        <h3>House finishing</h3>
+        <p>Hand us an empty house and we finish it: painting, windows and doors, blinds, furniture and cleaning.</p>
+        <span class="way-go">How it works <Icon name="arrow" class="" /></span>
+      </a>
+    </div>
+
+    <div class="wa">
+      <div><h2>Come and see us</h2><p>We're in {BUSINESS.location}. Message us to ask about any piece or to arrange a visit.</p></div>
+      <a class="btn btn-dark" href={waLink()} {...ext}><Icon name="chat" class="" /> Message us on WhatsApp</a>
+    </div>
+  </section>
+</Base>

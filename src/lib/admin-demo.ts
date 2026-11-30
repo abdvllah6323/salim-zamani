@@ -28,6 +28,11 @@ export async function verify(code: string) {
   set('enrolled', true); set('aal2', true);
 }
 export const removeFactor = (_id: string) => {};
+export async function checkPassword(current: string) {
+  await new Promise((r) => setTimeout(r, 400));
+  if (current !== 'a-long-password') throw new Error('Your current password is wrong.');
+  set('aal2', false);
+}
 export const status = (): AdminStatus => ({ is_admin: get('aal2'), is_listed: true, aal: get('aal2') ? 'aal2' : 'aal1', session_expires_at: new Date(Date.now() + 11.5 * 3600e3).toISOString() });
 
 const ago = (h: number) => new Date(Date.now() - h * 3600e3).toISOString();

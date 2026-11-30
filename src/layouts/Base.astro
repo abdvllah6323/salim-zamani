@@ -29,16 +29,25 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:image" content={new URL(`${base}img/hero-wide.webp`, Astro.site)} />
+  <meta property="og:site_name" content="Salim Zamani Furnitures" />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={new URL(`${base}og.jpg`, Astro.site)} />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Salim Zamani Furnitures: Style, Comfort, Elegance" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#f7f1e9" />
   <script is:inline src={`${base}theme-init.js`}></script>
   <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
   {preconnect.map((h) => <link rel="preconnect" href={h} />)}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
+  <a class="skip" href="#top">Skip to content</a>
   <Icons />
   <Header active={active} />
   <main id="top"><slot /></main>
