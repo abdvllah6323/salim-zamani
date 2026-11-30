@@ -1,22 +1,22 @@
 # Live attack report
 
-2026-11-30T20:17:26.717Z
+2026-11-30T20:32:42.645Z
 
-**35/35 passed**
+**34/35 passed**
 
 | Result | Check | HTTP | Response |
 |---|---|---|---|
 | PASS | Public can list categories | 200 | `[{"id":1,"name":"Sofas"}, {"id":2,"name":"Chairs"}, {"id":3,"name":"Beds & bed frames"}, {"id":4,"name":"Wardrobes"}, {"id":5,"name"` |
-| PASS | Public can read live products | 200 | `[]` |
+| **FAIL** | Public can read live products | 400 | `{"code":"42703","details":null,"hint":null,"message":"column products.price_ngn does not exist"}` |
 | PASS | Hidden product columns blocked | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.products TO anon;","me` |
 | PASS | Cannot filter by hidden column | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.products TO anon;","me` |
 | PASS | Cannot read hidden products by id trick | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.products TO anon;","me` |
 | PASS | select=* on products blocked | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.products TO anon;","me` |
 | PASS | Orders unreadable | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.orders TO anon;","mess` |
 | PASS | Order items unreadable | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.order_items TO anon;",` |
-| PASS | Cannot create order directly | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.orders TO anon;","mess` |
-| PASS | Cannot create product | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.products TO anon;","me` |
-| PASS | Cannot change prices | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT, UPDATE ON public.products TO an` |
+| PASS | Cannot create order directly | 400 | `{"code":"PGRST204","details":null,"hint":null,"message":"Could not find the 'total_ngn' column of 'orders' in the schema cache"}` |
+| PASS | Cannot create product | 400 | `{"code":"PGRST204","details":null,"hint":null,"message":"Could not find the 'price_ngn' column of 'products' in the schema cache"}` |
+| PASS | Cannot change prices | 400 | `{"code":"PGRST204","details":null,"hint":null,"message":"Could not find the 'price_ngn' column of 'products' in the schema cache"}` |
 | PASS | Cannot delete products | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT, DELETE ON public.products TO an` |
 | PASS | Cannot add categories | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.categories TO anon;","` |
 | PASS | Cannot call place_order | 401 | `{"code":"42501","details":null,"hint":null,"message":"permission denied for function place_order"}` |
