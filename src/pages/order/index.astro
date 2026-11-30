@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { BUSINESS, waLink } from '../../lib/config';
+const b = import.meta.env.BASE_URL;
+const sk = [0, 1, 2, 3];
+---
+<Base title="Order in store · Salim Zamani Furnitures" description="Everything in our shop, live. Pick a piece and order in one tap." active="shop">
+  <section class="store-hero">
+    <div class="wrap">
+      <div>
+        <h1>Welcome to our shop</h1>
+        <p>Everything we have, live. Tap <b>Order now</b> on any piece and we'll call you.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap store">
+    <div class="filters store-filters">
+      <div class="chips" id="s-chips" aria-label="Categories">
+        {sk.concat([4, 5]).map((i) => <span class={`chip sk-chip ${['w40', 'w60', 'w52', 'w80', 'w64', 'w70'][i]}`} aria-hidden="true"></span>)}
+      </div>
+    </div>
+    <p class="result-count" id="s-count" aria-live="polite"></p>
+    <div class="slist" id="s-list" aria-busy="true">
+      {sk.map(() => (
+        <div class="scard sk" aria-hidden="true">
+          <div class="scard-ph"></div>
+          <div class="scard-bd"><span class="sk-line w30"></span><span class="sk-line w80 tall"></span><span class="sk-line w80"></span><span class="sk-line w40"></span><span class="scard-btns"><span class="sk-line btn-sk"></span></span></div>
+        </div>
+      ))}
+    </div>
+    <div class="state" id="s-empty" hidden>
+      <Icon name="sofa" />
+      <h2>Nothing here yet</h2>
+      <p>Ask us in the shop, or message us on WhatsApp.</p>
+      <a class="btn btn-dark" href={waLink('Hello Salim Zamani Furnitures, what do you have available?')} rel="noopener noreferrer" target="_blank"><Icon name="chat" class="" /> WhatsApp {BUSINESS.whatsappDisplay}</a>
+    </div>
+    <div class="state" id="s-error" hidden>
+      <Icon name="alert" />
+      <h2>We couldn't load the furniture</h2>
+      <p>Please check your internet connection and try again.</p>
+      <button class="btn btn-dark" id="s-retry" type="button">Try again</button>
+    </div>
+  </section>
+  <script src="../../scripts/order-page.ts"></script>
+</Base>

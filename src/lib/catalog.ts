@@ -127,3 +127,11 @@ export async function getProductsByIds(ids: string[]): Promise<Map<string, Produ
   if (error) throw error;
   return new Map(toProducts(data).map((p) => [p.id, p]));
 }
+
+/** Every live product, newest first (for the in-store QR page). */
+export async function getAllProducts(): Promise<Product[]> {
+  if (DEMO) { await new Promise((r) => setTimeout(r, 250)); return [...(await demo()).products]; }
+  const { data, error } = await supabase.from('products').select(COLS).order('created_at', { ascending: false }).limit(300);
+  if (error) throw error;
+  return toProducts(data);
+}
