@@ -1,5 +1,5 @@
 import * as api from '../../lib/admin-api';
-import { $, el, icon, naira, toast, when, button, busy, confirmSheet, otpInputs, friendly, sheet } from './kit';
+import { $, el, icon, toast, when, button, busy, confirmSheet, otpInputs, friendly, sheet } from './kit';
 import { initOrders, renderOrders, ordersChanged } from './orders';
 import { initProducts, loadProducts, productsChanged } from './products';
 
@@ -104,7 +104,7 @@ async function refreshStats() {
     $('k-new').textContent = String(s.new_orders);
     $('k-go').textContent = String(s.to_deliver);
     $('k-done').textContent = String(s.delivered_month);
-    $('k-rev').textContent = naira(s.revenue_month);
+    $('k-rev').textContent = String(s.live_products);
     const badge = $('badge-orders');
     badge.hidden = s.new_orders === 0;
     badge.textContent = String(s.new_orders);

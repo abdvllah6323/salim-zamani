@@ -1,6 +1,6 @@
 // LOCAL PREVIEW ONLY. Loaded only when PUBLIC_DEMO=1 at build time, which the
 // deploy workflow never sets; CI fails the build if this text reaches dist/.
-// Names and prices are placeholders for screenshots, not real listings.
+// Names are placeholders for screenshots, not real listings.
 import type { Category, Product } from './catalog';
 
 const categories: Category[] = [
@@ -15,10 +15,10 @@ const categories: Category[] = [
   { id: 9, slug: 'doors-drawers', name: 'Doors & drawers', sort: 90 },
 ];
 
-const desc = 'Sample description for the design preview. The owner writes the real description, materials and sizes in the dashboard.\n\nDelivery within Kaduna is arranged after you order.';
-const mk = (n: number, name: string, price: number, cat: number, imgs: string[]): Product => ({
+const desc = 'Sample description for the design preview. The owner writes the real description, materials and sizes in the dashboard.';
+const mk = (n: number, name: string, _price: number, cat: number, imgs: string[]): Product => ({
   id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
-  name, description: desc, price_ngn: price, category_id: cat,
+  name, description: desc, category_id: cat,
   images: imgs.map((i) => `demo/${i}`), created_at: `2026-11-${String(28 - n).padStart(2, '0')}T10:00:00Z`,
 });
 
@@ -51,7 +51,7 @@ export function demoTracked(token: string) {
     approved_at: status === 'approved' || status === 'delivered' ? '2026-11-29T21:40:00Z' : null,
     cancelled_at: status === 'cancelled' ? '2026-11-29T21:40:00Z' : null,
     delivered_at: status === 'delivered' ? '2026-12-01T13:15:00Z' : null,
-    total_ngn: 2240000, first_name: 'Ada',
-    items: [{ name: 'Sample: Mustard lounge sofa', quantity: 2, line_total_ngn: 1700000 }, { name: 'Sample: Carved-panel wardrobe', quantity: 1, line_total_ngn: 540000 }],
+    first_name: 'Ada',
+    items: [{ name: 'Sample: Mustard lounge sofa', quantity: 2 }, { name: 'Sample: Carved-panel wardrobe', quantity: 1 }],
   };
 }

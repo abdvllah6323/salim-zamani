@@ -6,15 +6,15 @@ import { isUuid, type Category, type Product } from './catalog';
 const DEMO = import.meta.env.PUBLIC_DEMO === '1';
 
 export type Status = 'received' | 'approved' | 'cancelled' | 'delivered';
-export interface OrderItem { name: string; quantity: number; unit_price_ngn: number; line_total_ngn: number }
+export interface OrderItem { name: string; quantity: number }
 export interface Order {
   id: string; ref: string; status: Status; customer_name: string; phone: string; email: string | null;
-  address: string; city: string; note: string; total_ngn: number; admin_note: string;
+  address: string; city: string; note: string; admin_note: string;
   created_at: string; approved_at: string | null; cancelled_at: string | null; delivered_at: string | null;
   items: OrderItem[];
 }
 export interface AdminProduct extends Product { is_published: boolean; is_featured: boolean; featured_rank: number; archived_at: string | null }
-export interface Stats { new_orders: number; to_deliver: number; delivered_month: number; revenue_month: number; live_products: number; hidden_products: number; featured_products: number }
+export interface Stats { new_orders: number; to_deliver: number; delivered_month: number; live_products: number; hidden_products: number; featured_products: number }
 export interface AdminStatus { is_admin: boolean; is_listed: boolean; aal: string; session_expires_at: string | null }
 export interface Factor { id: string; friendly_name: string; status: string; created_at: string }
 
@@ -119,18 +119,18 @@ export async function stats(): Promise<Stats> {
   if (error) fail(error);
   const r: any = (Array.isArray(data) ? data[0] : data) ?? {};
   const n = (k: string) => Number(r[k]) || 0;
-  return { new_orders: n('new_orders'), to_deliver: n('to_deliver'), delivered_month: n('delivered_month'), revenue_month: n('revenue_month'),
+  return { new_orders: n('new_orders'), to_deliver: n('to_deliver'), delivered_month: n('delivered_month'),
     live_products: n('live_products'), hidden_products: n('hidden_products'), featured_products: n('featured_products') };
 }
 
-const ORDER_COLS = 'id,ref,status,customer_name,phone,email,address,city,note,total_ngn,admin_note,created_at,approved_at,cancelled_at,delivered_at,order_items(product_name,quantity,unit_price_ngn,line_total_ngn)';
+const ORDER_COLS = 'id,ref,status,customer_name,phone,email,address,city,note,admin_note,created_at,approved_at,cancelled_at,delivered_at,order_items(product_name,quantity)';
 function toOrder(r: any): Order {
   return {
     id: String(r.id), ref: String(r.ref), status: r.status, customer_name: String(r.customer_name ?? ''), phone: String(r.phone ?? ''),
     email: r.email ? String(r.email) : null, address: String(r.address ?? ''), city: String(r.city ?? ''), note: String(r.note ?? ''),
-    total_ngn: Number(r.total_ngn) || 0, admin_note: String(r.admin_note ?? ''), created_at: String(r.created_at),
+    admin_note: String(r.admin_note ?? ''), created_at: String(r.created_at),
     approved_at: r.approved_at ?? null, cancelled_at: r.cancelled_at ?? null, delivered_at: r.delivered_at ?? null,
-    items: (r.order_items ?? []).map((i: any) => ({ name: String(i.product_name), quantity: Number(i.quantity), unit_price_ngn: Number(i.unit_price_ngn), line_total_ngn: Number(i.line_total_ngn) })),
+    items: (r.order_items ?? []).map((i: any) => ({ name: String(i.product_name), quantity: Number(i.quantity) })),
   };
 }
 export async function listOrders(filter: Status | 'all', limit = 60): Promise<Order[]> {
@@ -169,17 +169,17 @@ export function onNewOrder(cb: () => void) {
 }
 
 // ---------------- products ----------------
-const P_COLS = 'id,name,description,price_ngn,category_id,images,created_at,is_published,is_featured,featured_rank,archived_at';
+const P_COLS = 'id,name,description,category_id,images,created_at,is_published,is_featured,featured_rank,archived_at';
 export async function listProducts(): Promise<AdminProduct[]> {
   if (DEMO) return (await m()).listProducts();
   const { data, error } = await supabase.from('products').select(P_COLS).order('created_at', { ascending: false }).limit(500);
   if (error) fail(error);
   return (data ?? []) as AdminProduct[];
 }
-export interface ProductInput { id: string; name: string; description: string; price_ngn: number; category_id: number | null; images: string[]; is_published: boolean; is_featured: boolean }
+export interface ProductInput { id: string; name: string; description: string; category_id: number | null; images: string[]; is_published: boolean; is_featured: boolean }
 export async function saveProduct(p: ProductInput, isNew: boolean) {
   if (DEMO) return (await m()).saveProduct(p, isNew);
-  const row = { name: p.name, description: p.description, price_ngn: p.price_ngn, category_id: p.category_id, images: p.images, is_published: p.is_published, is_featured: p.is_featured };
+  const row = { name: p.name, description: p.description, category_id: p.category_id, images: p.images, is_published: p.is_published, is_featured: p.is_featured };
   const { error } = isNew
     ? await supabase.from('products').insert({ id: p.id, ...row })
     : await supabase.from('products').update(row).eq('id', p.id);

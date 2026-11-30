@@ -6,7 +6,7 @@ export interface SavedOrder { ref: string; token: string; at: string }
 export interface Tracked {
   order_ref: string; status: 'received' | 'approved' | 'cancelled' | 'delivered';
   created_at: string; approved_at: string | null; cancelled_at: string | null; delivered_at: string | null;
-  total_ngn: number; first_name: string; items: { name: string; quantity: number; line_total_ngn: number }[];
+  first_name: string; items: { name: string; quantity: number }[];
 }
 const KEY = 'sz_orders_v1';
 export const isToken = (t: unknown): t is string => typeof t === 'string' && /^[0-9a-f]{64}$/.test(t);
@@ -40,9 +40,9 @@ export async function trackOrder(token: string): Promise<Tracked | null> {
   return {
     order_ref: String(r.order_ref).slice(0, 20), status: r.status,
     created_at: String(r.created_at), approved_at: r.approved_at ?? null, cancelled_at: r.cancelled_at ?? null,
-    delivered_at: r.delivered_at ?? null, total_ngn: Number(r.total_ngn) || 0, first_name: String(r.first_name ?? '').slice(0, 40),
+    delivered_at: r.delivered_at ?? null, first_name: String(r.first_name ?? '').slice(0, 40),
     items: (Array.isArray(r.items) ? r.items : []).slice(0, 20).map((i: any) => ({
-      name: String(i?.name ?? '').slice(0, 120), quantity: Number(i?.quantity) || 1, line_total_ngn: Number(i?.line_total_ngn) || 0,
+      name: String(i?.name ?? '').slice(0, 120), quantity: Number(i?.quantity) || 1,
     })),
   };
 }

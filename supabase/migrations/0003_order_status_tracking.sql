@@ -156,7 +156,8 @@ revoke all on function public.place_order(jsonb, jsonb, text) from public, anon,
 grant execute on function public.place_order(jsonb, jsonb, text) to service_role;
 
 -- 5. Public tracking: token in, safe summary out
-create or replace function public.track_order(p_token text)
+drop function if exists public.track_order(text);
+create function public.track_order(p_token text)
 returns table (order_ref text, status text, created_at timestamptz, approved_at timestamptz,
                cancelled_at timestamptz, delivered_at timestamptz, total_ngn bigint,
                first_name text, items jsonb)

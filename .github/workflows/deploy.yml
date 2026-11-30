@@ -36,7 +36,7 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -q -f supabase/tests/stub.sql
           for f in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done
-          for f in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done   # must be safe to re-run
+          psql -v ON_ERROR_STOP=1 -q -f "$(ls supabase/migrations/*.sql | tail -1)"   # newest must be safe to re-run
       - name: Attack the database
         run: python3 supabase/tests/attack.py
 

@@ -1,6 +1,6 @@
 import { getProduct, getRelated, getCategories, imageUrl, isUuid, type Product } from '../lib/catalog';
 import { waLink } from '../lib/config';
-import { el, naira, productCard, productHref, BASE, icon, toast, fadeImg, skeletonCards } from './ui';
+import { el, productCard, productHref, BASE, icon, toast, fadeImg, skeletonCards } from './ui';
 import { addToCart, MAX_QTY } from '../lib/cart';
 import { reveal } from './motion';
 
@@ -89,7 +89,6 @@ async function load() {
 
     document.title = `${p.name} · Salim Zamani Furnitures`;
     $('name').textContent = p.name;
-    $('price').textContent = naira(p.price_ngn);
     $('desc').textContent = p.description || 'Message us on WhatsApp for sizes, colours and materials.';
     const catEl = $('cat');
     catEl.textContent = cat?.name ?? '';
@@ -103,7 +102,7 @@ async function load() {
     }
     const url = new URL(productHref(p.id), location.origin).href;
     $<HTMLAnchorElement>('ask').href = waLink(
-      `Hello Salim Zamani Furnitures, I'm interested in "${p.name}" (${naira(p.price_ngn)}).\n${url}`);
+      `Hello Salim Zamani Furnitures, I'm interested in "${p.name}".\n${url}`);
     gallery(p);
     setupBuy(p);
 

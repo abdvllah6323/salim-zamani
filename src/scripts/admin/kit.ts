@@ -1,7 +1,7 @@
 // Small UI kit for the dashboard. Every value from the database or a customer
 // is inserted as text (textContent / attributes), never as HTML.
 import { el, icon } from '../ui';
-export { el, icon, naira, toast, fadeImg } from '../ui';
+export { el, icon, toast, fadeImg } from '../ui';
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 export const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

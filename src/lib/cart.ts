@@ -1,5 +1,5 @@
 // The cart lives only in this browser. It stores product ids and quantities,
-// never prices or names: those are always re-read from the database, and the
+// never names or anything else: those are always re-read from the database, and the
 // server recalculates every total at checkout. Anything malformed is dropped.
 import { isUuid } from './catalog';
 

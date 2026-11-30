@@ -3,8 +3,6 @@ import { imageUrl, type Category, type Product } from '../lib/catalog';
 import { addToCart } from '../lib/cart';
 
 export const BASE = import.meta.env.BASE_URL;
-export const naira = (n: number) =>
-  new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(n);
 
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K, cls?: string | null, text?: string | null, attrs?: Record<string, string>,
@@ -69,7 +67,7 @@ export function productCard(p: Product, cats?: Map<number, Category>) {
   quickOpen(link, p, catObj);
   const info = el('div', 'pcard-info glass');
   const txt = el('div', 'pcard-txt');
-  txt.append(el('h3', null, p.name), el('span', 'pcard-price', naira(p.price_ngn)));
+  txt.append(el('h3', null, p.name));
   info.append(txt, addButton(p));
   card.append(info);
   return card;
@@ -95,7 +93,10 @@ export function featuredCard(p: Product, cats?: Map<number, Category>) {
   if (cat) bd.append(el('span', 'fcard-cat', cat));
   bd.append(el('h3', null, p.name));
   const row = el('div', 'fcard-row');
-  row.append(el('span', 'fcard-price', naira(p.price_ngn)), addButton(p));
+  const more = el('a', 'fcard-more', null, { href: productHref(p.id) });
+  more.append(el('span', null, 'View details'), icon('arrow', ''));
+  quickOpen(more, p, catObj);
+  row.append(more, addButton(p));
   bd.append(row);
   link.append(ph);
   card.append(link, bd);

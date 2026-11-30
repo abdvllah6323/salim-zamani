@@ -1,7 +1,7 @@
 import * as api from '../../lib/admin-api';
 import type { AdminProduct } from '../../lib/admin-api';
 import { getCategories, imageUrl, cleanSearch, type Category } from '../../lib/catalog';
-import { $, el, icon, naira, toast, fadeImg, button, busy, sheet, confirmSheet, friendly } from './kit';
+import { $, el, icon, toast, fadeImg, button, busy, sheet, confirmSheet, friendly } from './kit';
 import { compress } from './image';
 
 let all: AdminProduct[] = [];
@@ -26,7 +26,7 @@ function row(p: AdminProduct) {
   const open = el('button', 'prow-main', null, { type: 'button', 'aria-label': `Edit ${p.name}` });
   const txt = el('span', 'prow-txt');
   txt.append(el('strong', null, p.name), el('span', 'muted', catName(p.category_id)));
-  open.append(thumb(p), txt, el('b', 'prow-price', naira(p.price_ngn)));
+  open.append(thumb(p), txt);
   open.addEventListener('click', () => editor(p));
   const star = el('button', `a-icon star${p.is_featured ? ' on' : ''}`, null, {
     type: 'button', 'aria-pressed': String(p.is_featured), 'aria-label': p.is_featured ? `Remove ${p.name} from Featured` : `Feature ${p.name} on the homepage`,
@@ -92,7 +92,7 @@ function renderFeatured() {
   $('f-empty').hidden = feat.length > 0;
   list.replaceChildren(...feat.map((p, i) => {
     const li = el('li', 'frow');
-    const txt = el('span', 'prow-txt'); txt.append(el('strong', null, p.name), el('span', 'muted', naira(p.price_ngn)));
+    const txt = el('span', 'prow-txt'); txt.append(el('strong', null, p.name), el('span', 'muted', catName(p.category_id)));
     const up = el('button', 'a-icon', null, { type: 'button', 'aria-label': `Move ${p.name} up` }); up.append(icon('up')); up.disabled = i === 0;
     const down = el('button', 'a-icon', null, { type: 'button', 'aria-label': `Move ${p.name} down` }); down.append(icon('down')); down.disabled = i === feat.length - 1;
     const rm = el('button', 'a-icon star on', null, { type: 'button', 'aria-label': `Remove ${p.name} from Featured` }); rm.append(icon('star'));
@@ -173,14 +173,6 @@ function editor(p: AdminProduct | null) {
     };
     const name = el('input', 'a-input', null, { maxlength: '120', autocomplete: 'off', placeholder: 'e.g. Royal velvet 3-seater sofa' }) as HTMLInputElement;
     name.value = p?.name ?? '';
-    const priceWrap = el('div', 'price-in'); priceWrap.append(el('span', null, '₦'));
-    const price = el('input', 'a-input', null, { inputmode: 'numeric', autocomplete: 'off', placeholder: '450,000' }) as HTMLInputElement;
-    price.value = p ? p.price_ngn.toLocaleString('en-NG') : '';
-    price.addEventListener('input', () => {
-      const d = price.value.replace(/\D/g, '').slice(0, 10);
-      price.value = d ? Number(d).toLocaleString('en-NG') : '';
-    });
-    priceWrap.append(price);
     const cat = el('select', 'a-input') as HTMLSelectElement;
     cat.append(el('option', null, 'Choose a category', { value: '' }), ...cats.map((c) => el('option', null, c.name, { value: String(c.id) })));
     cat.value = p?.category_id ? String(p.category_id) : '';
@@ -188,7 +180,7 @@ function editor(p: AdminProduct | null) {
     desc.value = p?.description ?? '';
     const count = el('small', 'muted ed-count', `${desc.value.length} / 2000`);
     desc.addEventListener('input', () => { count.textContent = `${desc.value.length} / 2000`; });
-    form.append(field('Name', name), field('Price', priceWrap, 'The price customers see and order at.'), field('Category', cat));
+    form.append(field('Name', name), field('Category', cat));
     const df = field('Description', desc); df.append(count); form.append(df);
     body.append(form);
 
@@ -216,9 +208,7 @@ function editor(p: AdminProduct | null) {
     save.addEventListener('click', async () => {
       err.textContent = '';
       const n = name.value.trim();
-      const pr = Number(price.value.replace(/\D/g, ''));
       if (n.length < 2) { err.textContent = 'Please give the product a name.'; name.focus(); return; }
-      if (!pr || pr < 1 || pr > 1_000_000_000) { err.textContent = 'Please enter a price.'; price.focus(); return; }
       if (processing) { err.textContent = 'Photos are still being prepared. One moment…'; return; }
       if (!photos.length && !(await confirmSheet('Save without a photo?', 'Products with photos sell much better. You can add photos later.', 'Save anyway'))) return;
       busy(save, true, 'Saving…');
@@ -226,7 +216,7 @@ function editor(p: AdminProduct | null) {
         const paths: string[] = [];
         for (const ph2 of photos) paths.push(ph2.path ?? await api.uploadImage(id, ph2.blob!));
         await api.saveProduct({
-          id, name: n, description: desc.value.trim(), price_ngn: pr, category_id: cat.value ? Number(cat.value) : null,
+          id, name: n, description: desc.value.trim(), category_id: cat.value ? Number(cat.value) : null,
           images: paths, is_published: live.i.checked, is_featured: feat.i.checked && live.i.checked,
         }, isNew);
         await api.removeImages([...original].filter((x) => !paths.includes(x)));
@@ -258,7 +248,7 @@ function editor(p: AdminProduct | null) {
         });
         const del = button('Delete forever', 'a-btn danger', 'trash');
         del.addEventListener('click', async () => {
-          if (!(await confirmSheet('Delete forever?', `"${p.name}" and its photos will be permanently deleted. Past orders keep their own copy of the name and price.`, 'Delete', 'danger'))) return;
+          if (!(await confirmSheet('Delete forever?', `"${p.name}" and its photos will be permanently deleted. Past orders keep their own copy of the name.`, 'Delete', 'danger'))) return;
           if (!(await confirmSheet('Are you completely sure?', 'This cannot be undone.', 'Yes, delete forever', 'danger'))) return;
           try { await api.deleteProduct(p); toast('Deleted'); close(); await loadProducts(); onChange(); }
           catch (e) { toast(friendly(e)); }

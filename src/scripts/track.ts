@@ -1,6 +1,6 @@
 import { trackOrder, savedOrders, isToken, trackHref, type Tracked } from '../lib/orders';
 import { waLink } from '../lib/config';
-import { el, icon, naira } from './ui';
+import { el, icon } from './ui';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const token = new URLSearchParams(location.search).get('t') ?? '';
@@ -45,11 +45,10 @@ function render(o: Tracked) {
   $('t-items').replaceChildren(...o.items.map((i) => {
     const li = el('li', 'co-item');
     const t = el('span', 'co-name');
-    t.append(el('span', null, i.name), el('small', 'muted', `Qty ${i.quantity}`));
-    li.append(t, el('strong', null, naira(i.line_total_ngn)));
+    t.append(el('span', null, i.name));
+    li.append(t, el('strong', 'co-qty', `× ${i.quantity}`));
     return li;
   }));
-  $('t-total').textContent = naira(o.total_ngn);
   $<HTMLAnchorElement>('t-wa').href = waLink(`Hello Salim Zamani Furnitures, I'm asking about my order ${o.order_ref}.`);
 }
 

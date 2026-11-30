@@ -1,6 +1,6 @@
 import { getCart, setQty, removeFromCart, MAX_QTY } from '../lib/cart';
 import { getProductsByIds, imageUrl, type Product } from '../lib/catalog';
-import { el, icon, naira, productHref, fadeImg } from './ui';
+import { el, icon, productHref, fadeImg } from './ui';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const lines = $('lines');
@@ -13,7 +13,7 @@ function render() {
   if (!cart.length) { $('cart-main').hidden = true; $('state-empty').hidden = false; return; }
   $('state-empty').hidden = true;
   $('cart-main').hidden = false;
-  let count = 0, sub = 0, unavailable = 0;
+  let count = 0, unavailable = 0;
   lines.replaceChildren(...cart.map((l) => {
     const p = products.get(l.id);
     const li = el('li', 'cline');
@@ -30,13 +30,12 @@ function render() {
       return li;
     }
     count += l.qty;
-    sub += p.price_ngn * l.qty;
     const a = el('a', 'cline-ph', null, { href: productHref(p.id), tabindex: '-1', 'aria-hidden': 'true' });
     if (p.images[0]) { const img = el('img'); img.src = imageUrl(p.images[0]); img.alt = ''; img.loading = 'lazy'; a.append(fadeImg(img)); }
     else a.append(icon('sofa'));
     const info = el('div', 'cline-info');
     const name = el('a', 'cline-name', p.name, { href: productHref(p.id) });
-    info.append(name, el('span', 'muted', `${naira(p.price_ngn)} each`));
+    info.append(name);
     const q = el('div', 'qty sm', null, { role: 'group', 'aria-label': `Quantity of ${p.name}` });
     const down = el('button', null, null, { type: 'button', 'aria-label': 'Decrease quantity' });
     const up = el('button', null, null, { type: 'button', 'aria-label': 'Increase quantity' });
@@ -45,15 +44,12 @@ function render() {
     up.addEventListener('click', () => setQty(l.id, Math.min(MAX_QTY, l.qty + 1)));
     up.disabled = l.qty >= MAX_QTY;
     q.append(down, el('output', null, String(l.qty)), up);
-    const total = el('span', 'cline-total', naira(p.price_ngn * l.qty));
-    const bottom = el('div', 'cline-bottom'); bottom.append(q, total);
+    const bottom = el('div', 'cline-bottom'); bottom.append(q);
     info.append(bottom);
     li.append(a, info, rm);
     return li;
   }));
   $('sum-count').textContent = String(count);
-  $('sum-sub').textContent = naira(sub);
-  $('sum-total').textContent = naira(sub);
   const go = $<HTMLAnchorElement>('to-checkout');
   const blocked = unavailable > 0 || count === 0;
   go.classList.toggle('disabled', blocked);

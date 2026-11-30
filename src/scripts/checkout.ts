@@ -1,7 +1,7 @@
 import { getCart, clearCart } from '../lib/cart';
 import { getProductsByIds, imageUrl, type Product } from '../lib/catalog';
 import { ORDER_FUNCTION_URL, SUPABASE_PUBLISHABLE_KEY, TURNSTILE_SITE_KEY, waLink } from '../lib/config';
-import { el, icon, naira, fadeImg, toast } from './ui';
+import { el, icon, fadeImg, toast } from './ui';
 import { saveOrder, trackHref, isToken } from '../lib/orders';
 
 declare global {
@@ -33,7 +33,6 @@ function skeletonSummary() {
     li.append(el('span', 'co-thumb'), el('span', 'sk-line w80'));
     return li;
   }));
-  $('co-total').replaceChildren(el('span', 'sk-line w40 inline'));
 }
 
 function renderSummary() {
@@ -43,11 +42,10 @@ function renderSummary() {
     const th = el('span', 'co-thumb');
     if (l.p.images[0]) { const img = el('img'); img.src = imageUrl(l.p.images[0]); img.alt = ''; fadeImg(img); th.append(img); }
     const t = el('span', 'co-name');
-    t.append(el('span', null, l.p.name), el('small', 'muted', `${l.qty} × ${naira(l.p.price_ngn)}`));
-    li.append(th, t, el('strong', null, naira(l.p.price_ngn * l.qty)));
+    t.append(el('span', null, l.p.name));
+    li.append(th, t, el('strong', 'co-qty', `× ${l.qty}`));
     return li;
   }));
-  $('co-total').textContent = naira(ls.reduce((s, l) => s + l.p.price_ngn * l.qty, 0));
 }
 
 function setErr(name: string, text: string) {
@@ -78,13 +76,10 @@ function customer() {
 function whatsappText(ref?: string, trackUrl?: string) {
   const c = customer();
   const ls = lines();
-  const total = ls.reduce((s, l) => s + l.p.price_ngn * l.qty, 0);
   return [
     ref ? `Hello Salim Zamani Furnitures, I just placed order ${ref} on your website.` : `Hello Salim Zamani Furnitures, I'd like to order:`,
     '',
-    ...ls.map((l) => `• ${l.qty} × ${l.p.name}: ${naira(l.p.price_ngn * l.qty)}`),
-    '',
-    `Estimated total: ${naira(total)} (to be confirmed)`,
+    ...ls.map((l) => `• ${l.qty} × ${l.p.name}`),
     '',
     `Name: ${c.name}`,
     ...(c.phone ? [`Phone: ${c.phone}`] : []),
@@ -145,13 +140,12 @@ async function submit(e: Event) {
     website: (form.elements.namedItem('website') as HTMLInputElement).value,
   };
   try {
-    let res: { ok: boolean; ref?: string; total_ngn?: number; items?: any[]; error?: string; track?: string };
+    let res: { ok: boolean; ref?: string; items?: any[]; error?: string; track?: string };
     let status = 200;
     if (DEMO) {
       await new Promise((r) => setTimeout(r, 900));
       const ls = lines();
-      res = { ok: true, track: '0'.repeat(64), ref: 'SZ-DEMO0000', total_ngn: ls.reduce((s, l) => s + l.p.price_ngn * l.qty, 0),
-        items: ls.map((l) => ({ name: l.p.name, quantity: l.qty, line_total_ngn: l.p.price_ngn * l.qty })) };
+      res = { ok: true, track: '0'.repeat(64), ref: 'SZ-DEMO0000', items: ls.map((l) => ({ name: l.p.name, quantity: l.qty })) };
     } else {
       const r = await fetch(ORDER_FUNCTION_URL, {
         method: 'POST',
@@ -167,7 +161,7 @@ async function submit(e: Event) {
         : status >= 500 ? 'We could not place your order. Please try again or send it on WhatsApp.' : 'Something went wrong. Please try again.';
       throw new Error('order failed');
     }
-    showDone(res.ref, Number(res.total_ngn), Array.isArray(res.items) ? res.items : [], isToken(res.track) ? res.track : '');
+    showDone(res.ref, Array.isArray(res.items) ? res.items : [], isToken(res.track) ? res.track : '');
   } catch (err) {
     if (!msg.textContent) msg.textContent = 'We could not reach the shop. Check your connection and try again, or send your order on WhatsApp.';
     token = '';
@@ -180,7 +174,7 @@ async function submit(e: Event) {
   }
 }
 
-function showDone(ref: string, total: number, items: any[], token: string) {
+function showDone(ref: string, items: any[], token: string) {
   const c = customer();
   const url = token ? new URL(trackHref(token), location.origin).href : '';
   if (token) {
@@ -198,15 +192,14 @@ function showDone(ref: string, total: number, items: any[], token: string) {
   $('co-main').hidden = true;
   document.querySelector('.page-title')!.textContent = 'Thank you!';
   $('done-ref').textContent = ref;
-  $('done-msg').textContent = `We'll call or WhatsApp you on ${c.phone} to confirm the price, payment and delivery. No payment has been taken.`;
+  $('done-msg').textContent = `We'll call or WhatsApp you on ${c.phone} to confirm your order, payment and delivery. No payment has been taken.`;
   $('done-items').replaceChildren(...items.slice(0, 20).map((i) => {
     const li = el('li', 'co-item');
     const t = el('span', 'co-name');
-    t.append(el('span', null, String(i.name ?? '')), el('small', 'muted', `Qty ${Number(i.quantity) || 1}`));
-    li.append(t, el('strong', null, naira(Number(i.line_total_ngn) || 0)));
+    t.append(el('span', null, String(i.name ?? '')));
+    li.append(t, el('strong', 'co-qty', `× ${Number(i.quantity) || 1}`));
     return li;
   }));
-  $('done-total').textContent = naira(total);
   const done = $('done');
   done.hidden = false;
   done.focus({ preventScroll: true });

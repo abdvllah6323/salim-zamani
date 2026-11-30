@@ -1,6 +1,6 @@
 import * as api from '../../lib/admin-api';
 import type { Order, Status } from '../../lib/admin-api';
-import { $, el, icon, naira, toast, when, ago, phoneDigits, button, busy, sheet, confirmSheet, holdButton, friendly } from './kit';
+import { $, el, icon, toast, when, ago, phoneDigits, button, busy, sheet, confirmSheet, holdButton, friendly } from './kit';
 
 let filter: Status | 'all' = 'received';
 let onChange: () => void = () => {};
@@ -28,7 +28,7 @@ function card(o: Order) {
   who.append(el('strong', null, o.customer_name), el('span', 'muted', `${o.city} · ${ago(o.created_at)}`));
   const items = o.items.map((i) => `${i.quantity} × ${i.name}`).join(', ');
   const bottom = el('div', 'ocard-bottom');
-  bottom.append(el('span', 'oitems', items), el('b', 'ototal', naira(o.total_ngn)));
+  bottom.append(el('span', 'oitems', items), el('b', 'ototal', `${o.items.reduce((n, i) => n + i.quantity, 0)} pcs`));
   b.append(top, who, bottom);
   b.addEventListener('click', () => openOrder(o.id));
   li.append(b);
@@ -122,13 +122,11 @@ export async function openOrder(id: string) {
     const ul = el('ul', 'od-items');
     for (const i of o.items) {
       const li = el('li');
-      const t = el('span'); t.append(el('span', null, i.name), el('small', 'muted', `${i.quantity} × ${naira(i.unit_price_ngn)}`));
-      li.append(t, el('b', null, naira(i.line_total_ngn)));
+      li.append(el('span', null, i.name), el('b', null, `× ${i.quantity}`));
       ul.append(li);
     }
     its.append(ul);
-    const tot = el('p', 'od-total'); tot.append(el('span', null, 'Total'), el('b', null, naira(o.total_ngn)));
-    its.append(tot, el('p', 'muted small', 'Prices are fixed at the moment the customer ordered. No payment was taken online.'));
+    its.append(el('p', 'muted small', 'Call the customer to agree the details, then approve. No payment was taken online.'));
     body.append(its);
 
     // progress
@@ -159,7 +157,7 @@ export async function openOrder(id: string) {
         if (await confirmSheet('Reject this order?', `Order ${o.ref} from ${o.customer_name} will be cancelled. The customer will see "Cancelled" on their tracking page. This can't be undone.`, 'Yes, reject', 'danger')) change(o, 'cancelled', rej, close);
       });
       app.addEventListener('click', async () => {
-        if (await confirmSheet('Approve this order?', `You're confirming order ${o.ref} for ${naira(o.total_ngn)}. The customer will see "Approved" and you'll arrange payment and delivery with them. Next step after this: delivery.`, 'Approve')) change(o, 'approved', app, close);
+        if (await confirmSheet('Approve this order?', `Approve order ${o.ref} after you've agreed the details with ${o.customer_name}. They will see "Approved". Next step after this: delivery.`, 'Approve')) change(o, 'approved', app, close);
       });
       act.append(rej, app);
     } else if (o.status === 'approved') {

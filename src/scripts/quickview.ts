@@ -3,7 +3,7 @@
 import { imageUrl, type Category, type Product } from '../lib/catalog';
 import { addToCart, MAX_QTY } from '../lib/cart';
 import { waLink } from '../lib/config';
-import { el, icon, naira, productHref, toast, fadeImg } from './ui';
+import { el, icon, productHref, toast, fadeImg } from './ui';
 
 let root: HTMLDivElement | null = null;
 let panel: HTMLDivElement;
@@ -83,7 +83,6 @@ function fill(p: Product, cat?: Category) {
   const kids: HTMLElement[] = [];
   if (cat) kids.push(el('span', 'qv-cat', cat.name));
   kids.push(el('h2', null, p.name, { id: 'qv-title' }));
-  kids.push(el('p', 'qv-price', naira(p.price_ngn)));
   kids.push(el('div', 'qv-desc', p.description || 'Message us on WhatsApp for sizes, colours and materials.'));
 
   const buy = el('div', 'buy-row');
@@ -113,7 +112,7 @@ function fill(p: Product, cat?: Category) {
 
   const url = new URL(productHref(p.id), location.origin).href;
   const ask = el('a', 'btn btn-soft', null, {
-    href: waLink(`Hello Salim Zamani Furnitures, I'm interested in "${p.name}" (${naira(p.price_ngn)}).\n${url}`),
+    href: waLink(`Hello Salim Zamani Furnitures, I'm interested in "${p.name}".\n${url}`),
     rel: 'noopener noreferrer', target: '_blank',
   });
   ask.append(icon('chat', ''), el('span', null, 'Ask on WhatsApp'));

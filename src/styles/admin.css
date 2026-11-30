@@ -213,7 +213,6 @@ button.kpi:active{transform:scale(.98)}
 .prow-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .prow-txt strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .prow-txt .muted{font-size:13px}
-.prow-price{color:var(--a-gold2);white-space:nowrap;font-size:15px;padding-right:4px}
 .prow.sk{gap:14px;padding:12px}
 .star.on{color:var(--a-gold2)}
 .star.on .ic{fill:currentColor}
@@ -236,9 +235,6 @@ button.kpi:active{transform:scale(.98)}
 .ed-tools .ic{width:16px;height:16px}
 .ed-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed rgba(226,185,127,.4);color:var(--a-gold2);font:500 13px "DM Sans",sans-serif;cursor:pointer}
 .ed-add .ic{width:26px;height:26px}
-.price-in{position:relative;display:flex;align-items:center}
-.price-in>span{position:absolute;left:16px;color:var(--a-gold2);font-weight:600}
-.price-in input{padding-left:36px;font-variant-numeric:tabular-nums}
 .ed-count{align-self:flex-end}
 .switch{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid var(--a-edge);cursor:pointer;position:relative}
 .sw-txt{flex:1;display:flex;flex-direction:column;gap:2px}

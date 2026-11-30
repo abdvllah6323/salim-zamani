@@ -5,8 +5,8 @@
 //  2. Rejects oversized or malformed bodies and filled-in honeypot fields.
 //  3. Verifies the Cloudflare Turnstile "not a robot" token with Cloudflare.
 //  4. Calls the database function place_order() with the service key, passing
-//     a salted hash of the visitor's IP for rate limiting. Prices and totals
-//     are taken from the database, never from the request.
+//     a salted hash of the visitor's IP for rate limiting. Product names are
+//     taken from the database, never from the request.
 //  5. Emails the owner (every customer value is HTML-escaped).
 //
 // Secrets (Supabase Dashboard → Edge Functions → Secrets), never in this repo:
@@ -48,7 +48,6 @@ const fail = (origin: string | null, status: number, error: string) => reply(ori
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max + 1) : '');
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-const naira = (n: number) => '₦' + Math.round(n).toLocaleString('en-NG');
 
 interface Customer { name: string; phone: string; email: string; address: string; city: string; note: string }
 
@@ -104,21 +103,20 @@ async function sha256Hex(s: string) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function emailOwner(ref: string, total: number, items: any[], c: Customer) {
+async function emailOwner(ref: string, items: any[], c: Customer) {
   const key = env('RESEND_API_KEY'), to = env('OWNER_EMAIL');
   if (!key || !to) return;
   const rows = items.map((i) =>
-    `<tr><td style="padding:10px 0;border-bottom:1px solid #eee3d6"><div style="font-weight:bold;word-break:break-word">${esc(String(i.name))}</div><div style="color:#6d6056;font-size:14px">${esc(String(i.quantity))} × ${esc(naira(Number(i.unit_price_ngn)))} = <b style="color:#1f1814">${esc(naira(Number(i.line_total_ngn)))}</b></div></td></tr>`).join('');
+    `<tr><td style="padding:10px 0;border-bottom:1px solid #eee3d6;font-weight:bold;word-break:break-word">${esc(String(i.quantity))} × ${esc(String(i.name))}</td></tr>`).join('');
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;color:#1f1814;font-size:16px;line-height:1.5">
-<h2 style="margin:0 0 4px;font-size:20px;word-break:break-word">New website order ${esc(ref)}</h2>
-<p style="margin:0 0 16px;color:#6d6056">Payment has not been taken. Open the dashboard to approve or reject it, then contact the customer.</p>
+<h2 style="margin:0 0 4px;font-size:20px;word-break:break-word">New order request ${esc(ref)}</h2>
+<p style="margin:0 0 16px;color:#6d6056">Call or WhatsApp the customer to agree the details, payment and delivery, then approve or reject it in the dashboard.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;border-collapse:collapse;border-top:1px solid #e2d4c3">${rows}</table>
-<p style="margin:12px 0 0;font-size:18px"><b>Total: ${esc(naira(total))}</b></p>
 <h3 style="margin:20px 0 6px;font-size:16px">Customer</h3>
 <p style="margin:0;word-break:break-word">${esc(c.name)}<br><a href="tel:${esc(c.phone.replace(/[^0-9+]/g, ''))}" style="color:#8e6234">${esc(c.phone)}</a>${c.email ? '<br>' + esc(c.email) : ''}<br>${esc(c.address)}, ${esc(c.city)}</p>
 ${c.note ? `<h3 style="margin:20px 0 6px;font-size:16px">Note</h3><p style="margin:0;white-space:pre-line;word-break:break-word">${esc(c.note)}</p>` : ''}
 <p style="margin:24px 0 0"><a href="${ADMIN_URL}" style="display:inline-block;background:#1c1612;color:#f7f1e9;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Open the dashboard</a></p></div>`;
-  const text = `New website order ${ref}\n\n${items.map((i) => `${i.quantity} x ${i.name} - ${naira(Number(i.line_total_ngn))}`).join('\n')}\nTotal: ${naira(total)}\n\n${c.name}\n${c.phone}\n${c.email}\n${c.address}, ${c.city}\n${c.note ? '\nNote: ' + c.note : ''}\n\nPayment has not been taken.`;
+  const text = `New order request ${ref}\n\n${items.map((i) => `${i.quantity} x ${i.name}`).join('\n')}\n\n${c.name}\n${c.phone}\n${c.email}\n${c.address}, ${c.city}\n${c.note ? '\nNote: ' + c.note : ''}\n\nContact the customer, then approve or reject in the dashboard.`;
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -126,7 +124,7 @@ ${c.note ? `<h3 style="margin:20px 0 6px;font-size:16px">Note</h3><p style="marg
       body: JSON.stringify({
         from: 'Salim Zamani Website <onboarding@resend.dev>',
         to: [to],
-        subject: `New order ${ref} · ${naira(total)}`,
+        subject: `New order request ${ref}`,
         html, text,
         ...(c.email ? { reply_to: c.email } : {}),
       }),
@@ -139,15 +137,15 @@ ${c.note ? `<h3 style="margin:20px 0 6px;font-size:16px">Note</h3><p style="marg
 }
 
 /** Customer confirmation email. Off unless CUSTOMER_EMAILS=on and FROM_EMAIL is a verified-domain address. */
-async function emailCustomer(ref: string, total: number, items: any[], c: Customer, token: string) {
+async function emailCustomer(ref: string, items: any[], c: Customer, token: string) {
   const key = env('RESEND_API_KEY'), from = env('FROM_EMAIL');
   if (env('CUSTOMER_EMAILS') !== 'on' || !key || !from || !c.email) return;
   const link = TRACK_URL + token;
   const rows = items.map((i) => `<li>${esc(String(i.quantity))} × ${esc(String(i.name))}</li>`).join('');
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;color:#1f1814">
 <h2 style="margin:0 0 6px">Thank you, ${esc(c.name.split(' ')[0])}!</h2>
-<p style="margin:0 0 14px">We have received your order <b>${esc(ref)}</b>. We will contact you on ${esc(c.phone)} to confirm the price, payment and delivery. No payment has been taken.</p>
-<ul style="padding-left:18px;line-height:1.7">${rows}</ul><p><b>Total: ${esc(naira(total))}</b></p>
+<p style="margin:0 0 14px">We have received your order <b>${esc(ref)}</b>. We will contact you on ${esc(c.phone)} to confirm your order and delivery. No payment has been taken.</p>
+<ul style="padding-left:18px;line-height:1.7">${rows}</ul>
 <p style="margin:22px 0"><a href="${esc(link)}" style="background:#1c1612;color:#f7f1e9;padding:12px 20px;border-radius:999px;text-decoration:none">Track your order</a></p>
 <p style="color:#6d6056;font-size:13px">Salim Zamani Furnitures · Kaduna, Nigeria</p></div>`;
   try {
@@ -155,7 +153,7 @@ async function emailCustomer(ref: string, total: number, items: any[], c: Custom
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: `Salim Zamani Furnitures <${from}>`, to: [c.email], subject: `Order ${ref} received`, html,
-        text: `Thank you! Order ${ref} received. Total ${naira(total)}. Track it here: ${link}` }),
+        text: `Thank you! Order ${ref} received. We will contact you to confirm it. Track it here: ${link}` }),
       signal: AbortSignal.timeout(8000),
     });
   } catch (e) { console.error('customer email error', String(e)); }
@@ -201,8 +199,9 @@ Deno.serve(async (req) => {
   const items = Array.isArray(row.items) ? row.items : [];
   const token = /^[0-9a-f]{64}$/.test(String(row.track_token ?? '')) ? String(row.track_token) : '';
   await Promise.all([
-    emailOwner(row.order_ref, Number(row.total_ngn), items, v.customer),
-    token ? emailCustomer(row.order_ref, Number(row.total_ngn), items, v.customer, token) : Promise.resolve(),
+    emailOwner(row.order_ref, items, v.customer),
+    token ? emailCustomer(row.order_ref, items, v.customer, token) : Promise.resolve(),
   ]);
-  return reply(origin, 200, { ok: true, ref: row.order_ref, total_ngn: Number(row.total_ngn), items, track: token });
+  const safeItems = items.map((i: any) => ({ name: String(i.name), quantity: Number(i.quantity) }));
+  return reply(origin, 200, { ok: true, ref: row.order_ref, items: safeItems, track: token });
 });

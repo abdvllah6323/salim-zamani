@@ -14,8 +14,8 @@ delete from public.order_items; delete from public.orders; delete from public.pr
 insert into auth.users values ('{A}','owner@x.com'),('{N}','random@x.com');
 insert into private.admins(user_id) values ('{A}');
 insert into auth.sessions values ('{S_NEW}','{A}',now() - interval '11 hours'),('{S_OLD}','{A}',now() - interval '13 hours'),('{S_N}','{N}',now());
-insert into public.products(id,name,price_ngn,is_published) values ('{P1}','Mustard Sofa',450000,true),('{P2}','Hidden Bed',300000,false);
-insert into public.products(id,name,price_ngn,archived_at) values ('{P3}','Old Chair',100000,now());
+insert into public.products(id,name,is_published) values ('{P1}','Mustard Sofa',true),('{P2}','Hidden Bed',false);
+insert into public.products(id,name,archived_at) values ('{P3}','Old Chair',now());
 """
 ok,_,e=run('postgres',{},setup); assert ok,e
 ANON=('anon',{'role':'anon'}); USER=('authenticated',{'sub':N,'role':'authenticated','aal':'aal2','session_id':S_N})
@@ -24,15 +24,17 @@ ADM_OLD=('authenticated',{'sub':A,'role':'authenticated','aal':'aal2','session_i
 SVC=('service_role',{'role':'service_role'})
 cust=lambda phone='08031234567': json.dumps({'name':'Ada Obi','phone':phone,'address':'12 Ahmadu Bello Way','city':'Kaduna'})
 items=lambda *it: json.dumps([{'product_id':p,'quantity':q} for p,q in it])
-po=lambda c,i: f"select order_ref||'|'||total_ngn from public.place_order('{c}'::jsonb,'{i}'::jsonb)"
+po=lambda c,i: f"select order_ref||'|'||length(track_token) from public.place_order('{c}'::jsonb,'{i}'::jsonb)"
 T=[
  ('anon reads only live products', ANON, "select count(*) from public.products", 'rows', '1'),
+ ('no price or total columns exist at all', ('postgres',{}), "select count(*) from information_schema.columns where table_schema='public' and column_name ~ '(price|total)'", 'rows','0'),
+ ('anon cannot read hidden product columns', ANON, "select is_published from public.products", 'deny',None),
  ('anon cannot read hidden columns', ANON, "select is_published from public.products", 'deny',None),
  ('anon cannot read orders', ANON, "select count(*) from public.orders", 'deny',None),
  ('anon cannot read order items', ANON, "select count(*) from public.order_items", 'deny',None),
- ('anon cannot insert order', ANON, "insert into public.orders(customer_name,phone,address,city,total_ngn) values ('x x','08000000000','addr addr','city',1)", 'deny',None),
- ('anon cannot insert product', ANON, f"insert into public.products(name,price_ngn) values ('Hack',1)", 'deny',None),
- ('anon cannot change price', ANON, f"update public.products set price_ngn=1", 'deny',None),
+ ('anon cannot insert order', ANON, "insert into public.orders(customer_name,phone,address,city) values ('x x','08000000000','addr addr','city')", 'deny',None),
+ ('anon cannot insert product', ANON, "insert into public.products(name) values ('Hack')", 'deny',None),
+ ('anon cannot rename products', ANON, "update public.products set name='Hacked'", 'deny',None),
  ('anon cannot delete product', ANON, "delete from public.products", 'deny',None),
  ('anon cannot add category', ANON, "insert into public.categories(slug,name) values ('x','xx')", 'deny',None),
  ('anon cannot call place_order', ANON, po(cust(),items((P1,1))), 'deny',None),
@@ -42,17 +44,17 @@ T=[
  ('anon cannot upload photo', ANON, f"insert into storage.objects(bucket_id,name) values ('product-images','products/{P1}/a.webp')", 'deny',None),
  ('anon cannot list photos', ANON, "select count(*) from storage.objects", 'rows','0'),
  ('random user sees no orders', USER, "select count(*) from public.orders", 'rows','0'),
- ('random user cannot add product', USER, "insert into public.products(name,price_ngn) values ('Hack',1)", 'deny',None),
- ('random user cannot change price', USER, "with u as (update public.products set price_ngn=1 returning 1) select count(*) from u", 'rows','0'),
+ ('random user cannot add product', USER, "insert into public.products(name) values ('Hack')", 'deny',None),
+ ('random user cannot rename products', USER, "with u as (update public.products set name='Hacked' returning 1) select count(*) from u", 'rows','0'),
  ('random user cannot upload photo', USER, f"insert into storage.objects(bucket_id,name) values ('product-images','products/{P1}/a.webp')", 'deny',None),
  ('random user cannot call place_order', USER, po(cust(),items((P1,1))), 'deny',None),
  ('admin without 2FA sees no orders', ADM1, "select count(*) from public.orders", 'rows','0'),
- ('admin without 2FA cannot add product', ADM1, "insert into public.products(name,price_ngn) values ('Sofa',1)", 'deny',None),
+ ('admin without 2FA cannot add product', ADM1, "insert into public.products(name) values ('Sofa')", 'deny',None),
  ('admin without 2FA sees no hidden products', ADM1, "select count(*) from public.products", 'rows','1'),
  ('admin session older than 12h sees no orders', ADM_OLD, "select count(*) from public.orders", 'rows','0'),
- ('admin session older than 12h cannot change prices', ADM_OLD, "with u as (update public.products set price_ngn=1 returning 1) select count(*) from u", 'rows','0'),
+ ('admin session older than 12h cannot edit products', ADM_OLD, "with u as (update public.products set name='Hacked' returning 1) select count(*) from u", 'rows','0'),
  ('admin token with someone else\'s session refused', ADM_FORGED, "select count(*) from public.orders", 'rows','0'),
- ('admin token with no session refused', ADM_NOSESS, "insert into public.products(name,price_ngn) values ('Sofa',1)", 'deny',None),
+ ('admin token with no session refused', ADM_NOSESS, "insert into public.products(name) values ('Sofa')", 'deny',None),
  ('expired admin cannot read stats', ADM_OLD, "select * from public.admin_stats()", 'deny',None),
  ('random user cannot read stats', USER, "select * from public.admin_stats()", 'deny',None),
  ('anon cannot call admin_status', ANON, "select * from public.admin_status()", 'deny',None),
@@ -67,7 +69,7 @@ T=[
  ('order: bad product id rejected', SVC, po(cust(),json.dumps([{'product_id':'1 or 1=1','quantity':1}])), 'deny',None),
  ('order: empty cart rejected', SVC, po(cust(),'[]'), 'deny',None),
  ('order: bad phone rejected', SVC, po(cust("<script>"),items((P1,1))), 'deny',None),
- ('order: price taken from database', SVC, po(cust(),items((P1,2))), 'match','|900000'),
+ ('order: returns order number and tracking token', SVC, po(cust(),items((P1,2))), 'match','|64'),
  ('order: 2nd from same phone ok', SVC, po(cust(),items((P1,1))), 'ok',None),
  ('order: 3rd from same phone ok', SVC, po(cust(),items((P1,1))), 'ok',None),
  ('order: 4th in an hour blocked', SVC, po(cust(),items((P1,1))), 'deny',None),
@@ -93,24 +95,25 @@ T=[
  ('timestamps recorded', ('postgres',{}), "select (count(*) filter (where status='delivered' and approved_at is not null and delivered_at is not null) = 1)::text from public.orders", 'rows','true'),
  ('admin cannot edit tracking token', ADM2, "update public.orders set track_token=repeat('0',64)", 'deny',None),
  ('anon can track with the right token', ('postgres',{}), "select set_config('t.tok',(select track_token from public.orders where status='delivered' limit 1),false); set role anon; select t.status from public.track_order(current_setting('t.tok')) t", 'rows','delivered'),
- ('anon tracking returns status, no contact details', ('postgres',{}), "select set_config('t.tok',(select track_token from public.orders where status='delivered' limit 1),false); set role anon; select string_agg(k, ',' order by k) from jsonb_object_keys((select to_jsonb(t) from public.track_order(current_setting('t.tok')) t)) k", 'rows','approved_at,cancelled_at,created_at,delivered_at,first_name,items,order_ref,status,total_ngn'),
+ ('anon tracking returns status, no contact details', ('postgres',{}), "select set_config('t.tok',(select track_token from public.orders where status='delivered' limit 1),false); set role anon; select string_agg(k, ',' order by k) from jsonb_object_keys((select to_jsonb(t) from public.track_order(current_setting('t.tok')) t)) k", 'rows','approved_at,cancelled_at,created_at,delivered_at,first_name,items,order_ref,status'),
+ ('tracking items carry no prices', ('postgres',{}), "select set_config('t.tok',(select track_token from public.orders where status='delivered' limit 1),false); set role anon; select (items::text !~ 'price|total')::text from public.track_order(current_setting('t.tok'))", 'rows','true'),
  ('anon cannot read orders even with a token', ANON, "select count(*) from public.orders", 'deny',None),
  ('wrong token finds nothing', ANON, f"select count(*) from public.track_order('{'f'*64}')", 'rows','0'),
  ('malformed token finds nothing', ANON, "select count(*) from public.track_order(''' or 1=1 --')", 'rows','0'),
- ('admin cannot rewrite order total', ADM2, "update public.orders set total_ngn=1", 'deny',None),
+ ('admin cannot rewrite customer details', ADM2, "update public.orders set customer_name='Someone Else'", 'deny',None),
  ('admin cannot use unknown status', ADM2, "update public.orders set status='paid'", 'deny',None),
  ('admin cannot use old status names', ADM2, "update public.orders set status='confirmed'", 'deny',None),
  ('admin cannot delete orders', ADM2, "delete from public.orders", 'deny',None),
- ('admin cannot edit order items', ADM2, "update public.order_items set unit_price_ngn=1", 'deny',None),
- ('admin cannot set foreign image path', ADM2, "insert into public.products(name,price_ngn,images) values ('Sofa X',5,'{\"https://evil.com/x.png\"}')", 'deny',None),
- ('admin cannot point at another product photos', ADM2, f"insert into public.products(name,price_ngn,images) values ('Sofa X',5,'{{\"products/{P1}/a.webp\"}}')", 'deny',None),
- ('admin can add product with own photo', ADM2, f"insert into public.products(id,name,price_ngn,images) values ('44444444-4444-4444-4444-444444444444','Sofa X',5,'{{\"products/44444444-4444-4444-4444-444444444444/front.webp\"}}') returning 'ok'", 'match','ok'),
- ('admin can change price', ADM2, f"with u as (update public.products set price_ngn=460000 where id='{P1}' returning 1) select count(*) from u", 'rows','1'),
+ ('admin cannot edit order items', ADM2, "update public.order_items set quantity=1", 'deny',None),
+ ('admin cannot set foreign image path', ADM2, "insert into public.products(name,images) values ('Sofa X','{\"https://evil.com/x.png\"}')", 'deny',None),
+ ('admin cannot point at another product photos', ADM2, f"insert into public.products(name,images) values ('Sofa X','{{\"products/{P1}/a.webp\"}}')", 'deny',None),
+ ('admin can add product with own photo', ADM2, f"insert into public.products(id,name,images) values ('44444444-4444-4444-4444-444444444444','Sofa X','{{\"products/44444444-4444-4444-4444-444444444444/front.webp\"}}') returning 'ok'", 'match','ok'),
+ ('admin can rename a product', ADM2, f"with u as (update public.products set name='Mustard Lounge Sofa' where id='{P1}' returning 1) select count(*) from u", 'rows','1'),
  ('admin cannot change created_at', ADM2, "update public.products set created_at=now()", 'deny',None),
  ('admin can upload photo', ADM2, f"insert into storage.objects(bucket_id,name) values ('product-images','products/{P1}/b.webp') returning 'ok'", 'match','ok'),
  ('admin cannot upload outside products/', ADM2, "insert into storage.objects(bucket_id,name) values ('product-images','../site/index.html')", 'deny',None),
  ('admin cannot upload html', ADM2, f"insert into storage.objects(bucket_id,name) values ('product-images','products/{P1}/x.html')", 'deny',None),
- ('old order keeps old price after change', ('postgres',{}), "select distinct unit_price_ngn from public.order_items", 'rows','450000'),
+ ('old orders keep the name they were ordered under', ('postgres',{}), f"select distinct product_name from public.order_items where product_id='{P1}'", 'rows','Mustard Sofa'),
  ('audit log records changes', ('postgres',{}), "select (count(*)>0)::text from private.audit_log", 'rows','true'),
 ]
 fails=0

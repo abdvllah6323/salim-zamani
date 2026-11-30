@@ -8,21 +8,20 @@ export interface Product {
   id: string;
   name: string;
   description: string;
-  price_ngn: number;
   category_id: number | null;
   images: string[];
   created_at: string;
 }
-export type Sort = 'newest' | 'price-asc' | 'price-desc';
+export type Sort = 'newest' | 'name';
 
 const DEMO = import.meta.env.PUBLIC_DEMO === '1';
-const COLS = 'id,name,description,price_ngn,category_id,images,created_at';
+const COLS = 'id,name,description,category_id,images,created_at';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const PAGE_SIZE = 24;
 
 export const isUuid = (s: unknown): s is string => typeof s === 'string' && UUID.test(s);
 export const isSlug = (s: unknown): s is string => typeof s === 'string' && /^[a-z0-9-]{1,40}$/.test(s);
-export const isSort = (s: unknown): s is Sort => s === 'newest' || s === 'price-asc' || s === 'price-desc';
+export const isSort = (s: unknown): s is Sort => s === 'newest' || s === 'name';
 
 /** Letters, numbers, spaces and a little punctuation only; wildcards are stripped. */
 export function cleanSearch(raw: unknown): string {
@@ -37,13 +36,10 @@ export function cleanSearch(raw: unknown): string {
 /** Anything coming back from the network is re-checked before use. */
 function toProduct(r: any): Product | null {
   if (!r || !isUuid(r.id)) return null;
-  const price = Number(r.price_ngn);
-  if (!Number.isFinite(price) || price <= 0) return null;
   return {
     id: r.id,
     name: String(r.name ?? '').slice(0, 120),
     description: String(r.description ?? '').slice(0, 2000),
-    price_ngn: price,
     category_id: Number.isInteger(r.category_id) ? r.category_id : null,
     images: Array.isArray(r.images) ? r.images.filter((p: unknown) => typeof p === 'string').slice(0, 8) : [],
     created_at: String(r.created_at ?? ''),
@@ -79,9 +75,7 @@ export async function listProducts(opts: { categoryId?: number | null; q?: strin
     let rows = [...(await demo()).products];
     if (opts.categoryId) rows = rows.filter((p) => p.category_id === opts.categoryId);
     if (q) rows = rows.filter((p) => p.name.toLowerCase().includes(q.toLowerCase()));
-    rows.sort(sort === 'price-asc' ? (a, b) => a.price_ngn - b.price_ngn
-      : sort === 'price-desc' ? (a, b) => b.price_ngn - a.price_ngn
-      : (a, b) => b.created_at.localeCompare(a.created_at));
+    rows.sort(sort === 'name' ? (a, b) => a.name.localeCompare(b.name) : (a, b) => b.created_at.localeCompare(a.created_at));
     await new Promise((r) => setTimeout(r, 250));
     return { items: rows.slice(from, from + PAGE_SIZE), total: rows.length };
   }
@@ -89,9 +83,7 @@ export async function listProducts(opts: { categoryId?: number | null; q?: strin
   let query = supabase.from('products').select(COLS, { count: 'exact' });
   if (opts.categoryId && Number.isInteger(opts.categoryId)) query = query.eq('category_id', opts.categoryId);
   if (q) query = query.ilike('name', `%${q}%`);
-  query = sort === 'newest'
-    ? query.order('created_at', { ascending: false })
-    : query.order('price_ngn', { ascending: sort === 'price-asc' });
+  query = sort === 'name' ? query.order('name', { ascending: true }) : query.order('created_at', { ascending: false });
   const { data, error, count } = await query.range(from, from + PAGE_SIZE - 1);
   if (error) throw error;
   return { items: toProducts(data), total: count ?? 0 };
