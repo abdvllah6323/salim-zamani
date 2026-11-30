@@ -21,7 +21,7 @@ const links = [
     <a class="brand" href={b} aria-label={`${BUSINESS.name} home`}>
       <img class="logo-l" src={`${b}img/logo-dark.png`} alt="" width="73" height="48" />
       <img class="logo-d" src={`${b}img/logo-gold.png`} alt="" width="73" height="48" />
-      <span><b>Salim Zamani</b><small>Furnitures · Style, Comfort, Elegance</small></span>
+      <span><b>Salim Zamani</b><small>Furnitures</small></span>
     </a>
     <nav class="links" aria-label="Main">
       {links.map(([k, label, href]) => <a class={k === active ? 'on' : undefined} href={href}>{label}</a>)}

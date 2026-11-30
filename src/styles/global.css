@@ -869,3 +869,19 @@ img.fade.ld{opacity:1}
 .btn-sk{height:52px;border-radius:999px;width:100%}
 @media(max-width:960px){.slist{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.slist{grid-template-columns:minmax(0,1fr);gap:16px}.store-hero img{width:70px}}
+
+/* ---------- de-slop: one idea per effect ---------- */
+/* Section titles: plain, left aligned, no decorative rules */
+.head{justify-content:space-between}
+.head::before,.head::after{display:none}
+/* Glass only where something sits behind it (header, sticky filters, labels on photos, sheets).
+   Everything else is a plain warm card. */
+.wa,.work li.glass,.cg.glass,.contact-hero.glass,.way.glass,.timeline.glass,.summary.glass,.co-card.glass,.mine-row.glass,.paste.glass,.order-done.glass,.pdp-info.glass,.hero-glass+*{
+  background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:0 1px 2px rgba(40,26,14,.05)}
+.wa{border-radius:22px}
+/* Gold is for actions; icons are simply gold-tinted */
+.work-ic,.ch-ic{background:var(--panel);color:var(--gold-ink);box-shadow:none}
+.how .ic{padding:0;background:none;border:0;box-shadow:none;width:30px;height:30px}
+.how div{text-align:left}
+.how .ic{margin:0 0 10px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .wa{background:var(--card)}}

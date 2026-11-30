@@ -18,10 +18,3 @@ export function reveal(nodes: Iterable<Element>, stepMs = 70) {
     io.observe(n);
   }
 }
-
-/** Static page sections: only those below the fold at load. */
-export function revealBelowFold(selector: string) {
-  if (!io) return;
-  const below = [...document.querySelectorAll<HTMLElement>(selector)].filter((n) => n.getBoundingClientRect().top > innerHeight);
-  reveal(below);
-}

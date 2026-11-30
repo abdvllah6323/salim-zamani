@@ -1,4 +1,3 @@
-import { reveal, revealBelowFold } from './motion';
 import { cartCount } from '../lib/cart';
 import { getFeatured, getCategories } from '../lib/catalog';
 import { featuredCard, skeletonFeatured } from './ui';
@@ -37,8 +36,8 @@ if (section && track) {
     const map = new Map(cats.map((c) => [c.id, c]));
     track.replaceChildren(...items.map((p) => featuredCard(p, map)));
     section.hidden = false;
-    reveal(track.children, 90);
     // The card in focus is full size; its neighbours sit slightly back until they slide in.
+    [...track.children].forEach((c) => c.classList.add('shown'));
     const focusIO = new IntersectionObserver((es) => {
       for (const e of es) e.target.classList.toggle('in', e.intersectionRatio > 0.7);
     }, { root: track, threshold: [0, 0.7, 1] });
@@ -84,7 +83,6 @@ const paint = (bump = false) => {
 paint();
 window.addEventListener('cart:change', () => paint(true));
 
-revealBelowFold('.head, .cat, .finish .ph, .finish .steps li, .show, .how > div, .gal img, .wa');
 
 // Light / dark switch: light by default, remembered per visitor.
 // The new theme spreads out in a circle from the button where supported.
