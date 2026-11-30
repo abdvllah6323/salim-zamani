@@ -34,12 +34,12 @@ const more = [
       {makes.map(([slug, name, img]) => (
         <a class="make" href={`${b}shop/?category=${slug}`}>
           <span class="make-ph"><img src={`${b}img/${img}.webp`} alt="" loading="lazy" /></span>
-          <span>{name}</span>
+          <span class="make-cap"><span>{name}</span><span class="make-go" aria-hidden="true"><Icon name="arrow" /></span></span>
         </a>
       ))}
     </div>
     <div class="make-more">
-      {more.map(([slug, name]) => <a class="chip" href={`${b}shop/?category=${slug}`}>{name}</a>)}
+      {more.map(([slug, name]) => <a class="pill-link" href={`${b}shop/?category=${slug}`}><span>{name}</span><Icon name="arrow" /></a>)}
     </div>
 
     <div class="two-ways">

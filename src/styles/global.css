@@ -826,3 +826,18 @@ img.fade.ld{opacity:1}
  .contact-grid{grid-template-columns:minmax(0,1fr)}
  .about-lead p{font-size:17px}
 }
+
+/* about: obviously-tappable categories */
+.make{gap:12px}
+.make-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:16px}
+.make-go{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#d9ab72,#a8743f);color:#1c1612;box-shadow:0 8px 18px -8px rgba(168,116,63,.75);transition:transform .25s}
+.make-go .ic{width:18px;height:18px;stroke-width:2}
+.make:active .make-go,.pill-link:active{transform:scale(.92)}
+@media(hover:hover){.make:hover .make-go{transform:translateX(4px)}}
+.pill-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px 0 20px;border-radius:999px;font-weight:500;font-size:15px;line-height:1;
+ color:var(--ink);background:var(--card);border:1.5px solid light-dark(rgba(168,116,63,.45),rgba(214,167,109,.4));box-shadow:0 6px 16px -10px rgba(40,26,14,.4);transition:transform .18s,background .2s,border-color .2s}
+.pill-link .ic{width:16px;height:16px;color:var(--gold-ink);stroke-width:2;transition:transform .25s}
+@media(hover:hover){.pill-link:hover{border-color:var(--gold);background:light-dark(#fff6ea,#2a221c)}.pill-link:hover .ic{transform:translateX(3px)}}
+.make-more{gap:10px}
+/* step numbers: upright figures, exactly centred */
+.flow-n{font:700 19px/1 "DM Sans",system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;padding:0;text-align:center}
