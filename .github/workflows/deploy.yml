@@ -68,7 +68,7 @@ jobs:
           pattern='sb_secret_[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.|re_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}'
           if grep -rEl "$pattern" dist src public supabase scripts; then
             echo "A secret-looking value is in the repo or build output"; exit 1; fi
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with: { path: dist }
 
   deploy:
