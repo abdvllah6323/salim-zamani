@@ -59,6 +59,7 @@ function render() {
 async function load() {
   const cart = getCart();
   if (!cart.length) return render();
+  skeletonLines(cart.length);
   try {
     products = await getProductsByIds(cart.map((l) => l.id));
     render();
@@ -71,4 +72,13 @@ async function load() {
 $('to-checkout').addEventListener('click', (e) => { if ((e.currentTarget as HTMLElement).classList.contains('disabled')) e.preventDefault(); });
 $('retry').addEventListener('click', load);
 window.addEventListener('cart:change', render);
+// One placeholder per line in the cart (the cart is read from this device, so the count is known before loading).
+function skeletonLines(n: number) {
+  const ul = $('sk-lines');
+  const first = ul.firstElementChild;
+  if (!first) return;
+  const want = Math.min(Math.max(n, 1), 4);
+  while (ul.children.length > want) ul.lastElementChild!.remove();
+  while (ul.children.length < want) ul.append(first.cloneNode(true));
+}
 load();

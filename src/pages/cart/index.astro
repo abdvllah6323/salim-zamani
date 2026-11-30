@@ -34,11 +34,18 @@ const b = import.meta.env.BASE_URL;
       <button class="btn btn-dark" id="retry" type="button">Try again</button>
     </div>
     <div class="cart-grid cart-loading" id="loading" aria-hidden="true">
-      <ul class="cart-lines">
-        <li class="cline sk"><span class="cline-ph"></span><span class="cline-info"><span class="sk-line w80"></span><span class="sk-line w40"></span><span class="sk-line w30 tall2"></span></span></li>
+      <ul class="cart-lines" id="sk-lines">
         <li class="cline sk"><span class="cline-ph"></span><span class="cline-info"><span class="sk-line w80"></span><span class="sk-line w40"></span><span class="sk-line w30 tall2"></span></span></li>
       </ul>
-      <div class="summary glass"><span class="sk-line w40 tall"></span><span class="sk-line w80"></span><span class="sk-line w80"></span><span class="sk-line w80 tall"></span></div>
+      <div class="summary glass">
+        <span class="sk-line sk-h2"></span>
+        <span class="sk-dl">
+          <span class="sk-pair sk-total"><span class="sk-line w30"></span><span class="sk-line sk-num"></span></span>
+          <span class="sk-pair"><span class="sk-line w30"></span><span class="sk-line w40"></span></span>
+        </span>
+        <span class="sk-line sk-btn"></span>
+        <span class="sk-fine"><span class="sk-line w80"></span><span class="sk-line w80"></span><span class="sk-line w40"></span></span>
+      </div>
     </div>
   </section>
   <script src="../../scripts/cart-page.ts"></script>
