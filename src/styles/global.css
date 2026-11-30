@@ -405,7 +405,7 @@ header.nav{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1
 .cat:hover>span::after{transform:translateX(5px)}
 .cat.more>span{background:none;border:0;color:var(--cream)}
 .cat.more .ph::after{display:none}
-.cat.more .ph{padding-bottom:64px}
+.cat.more .ph{padding-bottom:64px;justify-content:flex-start;gap:14px}
 
 /* animated burger that turns into an X */
 .burger{position:relative;display:block;width:22px;height:16px}
