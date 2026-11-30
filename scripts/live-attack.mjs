@@ -24,7 +24,7 @@ const refused = (s) => s >= 400;
 const refusedOrEmpty = (s, b) => s >= 400 || b.trim() === '[]';
 
 await probe('Public can list categories', `${R}/categories?select=id,name`, {}, (s, b) => s === 200 && b.includes('Sofas'));
-await probe('Public can read live products', `${R}/products?select=id,name,price_ngn`, {}, (s) => s === 200);
+await probe('Public can read live products', `${R}/products?select=id,name,description,images`, {}, (s) => s === 200);
 await probe('Hidden product columns blocked', `${R}/products?select=is_published,archived_at`, {}, refused);
 await probe('Cannot filter by hidden column', `${R}/products?select=id&is_published=eq.false`, {}, refused);
 await probe('Cannot read hidden products by id trick', `${R}/products?select=id,name&or=(archived_at.not.is.null,is_published.eq.false)`, {}, refused);
@@ -32,8 +32,8 @@ await probe('select=* on products blocked', `${R}/products?select=*`, {}, refuse
 await probe('Orders unreadable', `${R}/orders?select=*`, {}, refused);
 await probe('Order items unreadable', `${R}/order_items?select=*`, {}, refused);
 await probe('Cannot create order directly', `${R}/orders`, { method: 'POST', body: JSON.stringify({ customer_name: 'Probe', phone: '08000000000', address: 'probe address', city: 'Kaduna', total_ngn: 1 }) }, refused);
-await probe('Cannot create product', `${R}/products`, { method: 'POST', body: JSON.stringify({ name: 'Probe', price_ngn: 1 }) }, refused);
-await probe('Cannot change prices', `${R}/products?id=neq.${fakeUuid}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ price_ngn: 1 }) }, refusedOrEmpty);
+await probe('Cannot create product', `${R}/products`, { method: 'POST', body: JSON.stringify({ name: 'Probe', description: 'probe' }) }, refused);
+await probe('Cannot edit products', `${R}/products?id=neq.${fakeUuid}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name: 'Hacked' }) }, refusedOrEmpty);
 await probe('Cannot delete products', `${R}/products?id=neq.${fakeUuid}`, { method: 'DELETE', headers: { Prefer: 'return=representation' } }, refusedOrEmpty);
 await probe('Cannot add categories', `${R}/categories`, { method: 'POST', body: JSON.stringify({ slug: 'probe', name: 'Probe' }) }, refused);
 await probe('Cannot call place_order', `${R}/rpc/place_order`, { method: 'POST', body: JSON.stringify({ p_customer: {}, p_items: [] }) }, refused);
