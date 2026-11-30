@@ -620,7 +620,6 @@ html.qv-lock body{padding-right:var(--sbw,0)}
 .fine{display:flex;gap:10px;margin:0;font-size:13px;color:var(--muted);line-height:1.5}
 .fine .ic{color:var(--gold-ink);flex:none;width:18px;height:18px}
 .cart-loading{display:flex;flex-direction:column;gap:10px;max-width:520px}
-.cart-loading .sk-line{height:90px;border-radius:20px}
 @media(max-width:860px){.cart-grid{grid-template-columns:minmax(0,1fr)}.summary{position:static}}
 @media(max-width:600px){
  .cline{grid-template-columns:84px minmax(0,1fr) auto;gap:12px;padding:10px;border-radius:20px}
@@ -885,3 +884,16 @@ img.fade.ld{opacity:1}
 .how div{text-align:left}
 .how .ic{margin:0 0 10px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .wa{background:var(--card)}}
+
+/* skeletons shaped like what replaces them */
+.sk-row{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.sk-row .sk-line{margin:0}
+.sk-circle{width:50px;height:50px;border-radius:50%;flex:none;background:linear-gradient(90deg,var(--panel) 0%,var(--line) 50%,var(--panel) 100%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+.sk-circle.lg{width:52px;height:52px}
+.scard-btns .btn-sk{flex:1;width:auto}
+.sk-line.h18{height:18px}
+.step.sk>div{gap:9px}
+.fcard.sk .fcard-bd{gap:8px}
+.cline.sk .cline-info .sk-line{height:12px}
+.cline.sk .cline-info .tall2{height:40px;width:120px}
+@media(prefers-reduced-motion:reduce){.sk-circle{animation:none}}

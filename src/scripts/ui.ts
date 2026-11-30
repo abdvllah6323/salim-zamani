@@ -146,7 +146,9 @@ export function skeletonFeatured(n: number) {
   return Array.from({ length: n }, () => {
     const c = el('div', 'fcard sk', null, { 'aria-hidden': 'true' });
     const bd = el('div', 'fcard-bd');
-    bd.append(el('span', 'sk-line w30'), el('span', 'sk-line w80'), el('span', 'sk-line w40'));
+    const row = el('span', 'sk-row');
+    row.append(el('span', 'sk-line w40'), el('span', 'sk-circle'));
+    bd.append(el('span', 'sk-line w30'), el('span', 'sk-line w80'), row);
     c.append(el('div', 'fcard-ph'), bd);
     return c;
   });
