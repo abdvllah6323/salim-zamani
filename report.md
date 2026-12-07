@@ -1,13 +1,13 @@
 # Live attack report
 
-2026-11-30T20:35:56.910Z
+2026-12-07T16:15:32.243Z
 
 **35/35 passed**
 
 | Result | Check | HTTP | Response |
 |---|---|---|---|
 | PASS | Public can list categories | 200 | `[{"id":1,"name":"Sofas"}, {"id":2,"name":"Chairs"}, {"id":3,"name":"Beds & bed frames"}, {"id":4,"name":"Wardrobes"}, {"id":5,"name"` |
-| PASS | Public can read live products | 200 | `[{"id":"e03b71a8-9de8-427c-9c81-f3c7ef16a113","name":"Royal Velvet Sofa","description":"","images":["products/e03b71a8-9de8-427c-9c81-f3c7ef` |
+| PASS | Public can read live products | 200 | `[]` |
 | PASS | Hidden product columns blocked | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.products TO anon;","me` |
 | PASS | Cannot filter by hidden column | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.products TO anon;","me` |
 | PASS | Cannot read hidden products by id trick | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.products TO anon;","me` |
