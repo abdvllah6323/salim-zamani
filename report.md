@@ -1,6 +1,6 @@
 # Live attack report
 
-2026-12-12T16:11:20.238Z
+2026-12-12T16:12:23.491Z
 
 **36/36 passed**
 
@@ -33,7 +33,7 @@
 | PASS | Tracking: cannot list orders by status | 401 | `{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.orders TO anon;","mess` |
 | PASS | Admin stats closed to the public | 401 | `{"code":"42501","details":null,"hint":null,"message":"permission denied for function admin_stats"}` |
 | PASS | Admin status closed to the public | 401 | `{"code":"42501","details":null,"hint":null,"message":"permission denied for function admin_status"}` |
-| PASS | Admin page not indexed | 200 | `User-agent: * Disallow: /salim-zamani/admin/ Disallow: /salim-zamani/track/ Disallow: /salim-zamani/checkout/ ` |
+| PASS | Admin page not indexed | 200 | `User-agent: * Disallow: /salim-zamani/admin/ Disallow: /salim-zamani/track/ Disallow: /salim-zamani/checkout/ Disallow: /salim-zamani/qr/ ` |
 | PASS | Order function: other websites blocked | 403 | `{"ok":false,"error":"The security check failed. Please refresh the page and try again. (invalid-input-response)"}` |
 | PASS | Order function: plain-http origin refused | 403 | `{"ok":false,"error":"Forbidden."}` |
 | PASS | Order function: fake robot-check token refused | 403 | `{"ok":false,"error":"The security check failed. Please refresh the page and try again. (invalid-input-response)"}` |
