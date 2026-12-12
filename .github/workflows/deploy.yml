@@ -43,6 +43,9 @@ jobs:
   build:
     needs: db-security-tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false }
@@ -52,6 +55,24 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - name: Type-check
         run: npx astro check
+      - name: Prove the site has no address baked in
+        # Build it as if it lived at the root of some other domain: nothing may point at GitHub.
+        run: |
+          SITE_URL=https://portability-check.example/ npx astro build --outDir "$RUNNER_TEMP/elsewhere" >/dev/null
+          if grep -rlE "github\.io|/salim-zamani/" "$RUNNER_TEMP/elsewhere"; then echo "A hardcoded address is in the build"; exit 1; fi
+          grep -q "Disallow: /admin/" "$RUNNER_TEMP/elsewhere/robots.txt"
+      - name: Ask GitHub Pages where the site lives
+        # The custom domain, if one is set in Settings → Pages, otherwise the github.io address.
+        # A repository variable SITE_URL overrides it.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OVERRIDE: ${{ vars.SITE_URL }}
+        run: |
+          url="$OVERRIDE"
+          [ -n "$url" ] || url=$(gh api "repos/${{ github.repository }}/pages" --jq .html_url)
+          url="${url/#http:/https:}"
+          echo "Building for $url"
+          echo "SITE_URL=$url" >> "$GITHUB_ENV"
       - run: npm run build
         env: { PUBLIC_DEMO: '', PUBLIC_DEMO_XSS: '' }
       - name: Refuse to ship demo data or inline scripts

@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { BUSINESS } from '../../lib/config';
+const b = import.meta.env.BASE_URL;
+---
+<Base title="Shop QR poster · Salim Zamani Furnitures" noindex active="">
+  <section class="wrap qr-tool">
+    <div class="qr-intro">
+      <h1 class="page-title">Shop QR poster</h1>
+      <p>The code is made from the address this page is open on, so it always points to the live website. After a move to a new domain, open this page on the new address and print it again.</p>
+      <p class="qr-target">Opens: <span id="qr-url">…</span></p>
+      <div class="qr-actions">
+        <button class="btn btn-dark" id="qr-print" type="button" disabled>Print or save as PDF</button>
+        <a class="btn btn-ghost" id="qr-dl" download="salim-zamani-qr.svg" aria-disabled="true">Download the code only</a>
+      </div>
+    </div>
+
+    <article class="poster" aria-label="Poster preview">
+      <header class="poster-top">
+        <img src={`${b}img/logo-gold.png`} alt="" />
+        <p>Salim Zamani Furnitures</p>
+      </header>
+      <div class="poster-body">
+        <h2>Scan to see all our furniture</h2>
+        <p class="poster-sub">Browse everything in the shop and order in one tap</p>
+        <div class="poster-qr" id="qr" role="img" aria-label="QR code to the order page"></div>
+        <p class="poster-how">Open your phone camera and point it at the code</p>
+        <span class="poster-rule" aria-hidden="true"></span>
+        <p class="poster-foot">WhatsApp&nbsp; {BUSINESS.whatsappDisplay} <span aria-hidden="true">·</span> {BUSINESS.location}</p>
+      </div>
+    </article>
+  </section>
+  <script src="../../scripts/qr-poster.ts"></script>
+</Base>

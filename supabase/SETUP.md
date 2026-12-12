@@ -14,8 +14,8 @@
    select id from auth.users where email = 'OWNER_EMAIL_HERE';
    ```
 5. **Authentication → URL Configuration**
-   - Site URL: `https://abdvllah6323.github.io/salim-zamani/`
-   - Redirect URLs: only that same address.
+   - Site URL: the website's current address (only used if Supabase ever emails a link).
+   - Redirect URLs: only that same address. Update both if the website moves.
 6. **Advisors → Security Advisor**: should show no errors.
 
 Two-factor login is set up by the owner the first time they open the admin

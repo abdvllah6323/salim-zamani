@@ -918,3 +918,31 @@ img.fade.ld{opacity:1}
  .cat.more ul{font-size:13.5px;line-height:1.6}
  .cat.more>span{left:16px;right:16px}
 }
+
+/* ---------- printable shop QR poster (/qr/) ---------- */
+.qr-tool{padding-bottom:60px}
+.qr-intro{max-width:620px}
+.qr-intro p{color:var(--muted);line-height:1.6}
+.qr-target{font-size:14px;overflow-wrap:anywhere}
+.qr-target span{color:var(--ink);font-weight:500}
+.qr-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 28px}
+.qr-actions [aria-disabled="true"]{opacity:.45;pointer-events:none}
+.poster{container-type:inline-size;width:min(100%,560px);aspect-ratio:210/297;background:#f7f1e9;color:#1c1612;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px -30px rgba(40,26,14,.55);display:flex;flex-direction:column;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.poster-top{background:#1c1612;height:20cqw;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw}
+.poster-top img{width:16cqw;height:auto}
+.poster-top p{margin:0;color:#d9b682;font:600 2.6cqw/1 "DM Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.poster-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 8cqw}
+.poster-body h2{margin:0;font:600 7.4cqw/1.1 "Playfair Display",Georgia,serif;max-width:9em;color:#1c1612}
+.poster-sub{margin:2.2cqw 0 0;font-size:2.5cqw;color:#6d6056}
+.poster-qr{width:60cqw;margin:5cqw 0 4cqw;padding:4.5cqw;background:#fff;border:.25cqw solid #e2d4c3;border-radius:3.4cqw}
+.poster-qr svg{display:block;width:100%;height:auto}
+.poster-how{margin:0;font-size:2.5cqw}
+.poster-rule{width:40cqw;height:.18cqw;background:#b8864e;margin:3cqw 0}
+.poster-foot{margin:0;font-weight:600;font-size:2.4cqw;color:#9a6a35}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#f7f1e9!important}
+  body>*:not(main),.skip,.qr-intro{display:none!important}
+  main,.qr-tool{padding:0!important;margin:0!important;max-width:none!important;width:auto!important}
+  .poster{width:210mm;height:297mm;aspect-ratio:auto;border-radius:0;box-shadow:none}
+}

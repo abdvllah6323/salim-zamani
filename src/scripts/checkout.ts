@@ -137,6 +137,7 @@ async function submit(e: Event) {
     customer: customer(),
     items: getCart().map((l) => ({ product_id: l.id, quantity: l.qty })),
     turnstileToken: token,
+    base: import.meta.env.BASE_URL, // lets the order email link back to this site, wherever it is hosted
     website: (form.elements.namedItem('website') as HTMLInputElement).value,
   };
   try {

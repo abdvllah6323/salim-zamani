@@ -3,7 +3,11 @@
 // (Re-run after each order-function deploy.)
 const URL = 'https://oneqzqweuiedmhunrfog.supabase.co';
 const KEY = 'sb_publishable_TFnRDp0FHmDuf2JH-49_nQ_8jgdF7Po';
-const SITE = 'https://abdvllah6323.github.io/salim-zamani/';
+// The live address comes from the workflow (GitHub Pages settings), never from this file.
+if (!process.env.SITE_URL) { console.error('Set SITE_URL to the live address, e.g. https://example.com/'); process.exit(2); }
+const SITE = new globalThis.URL(process.env.SITE_URL).href.replace(/\/?$/, '/');
+const ORIGIN = new globalThis.URL(SITE).origin;
+const BASE = new globalThis.URL(SITE).pathname;
 const H = { apikey: KEY, 'Content-Type': 'application/json' };
 const R = `${URL}/rest/v1`;
 const fakeUuid = '00000000-0000-0000-0000-000000000000';
@@ -50,16 +54,17 @@ await probe('Tracking: injection attempt finds nothing', `${R}/rpc/track_order`,
 await probe('Tracking: cannot list orders by status', `${R}/orders?select=ref,track_token&status=eq.received`, {}, refused);
 await probe('Admin stats closed to the public', `${R}/rpc/admin_stats`, { method: 'POST', body: '{}' }, refused);
 await probe('Admin status closed to the public', `${R}/rpc/admin_status`, { method: 'POST', body: '{}' }, refused);
-await probe('Admin page not indexed', `${SITE}robots.txt`, { headers: {} }, (s, b) => s === 404 || /Disallow: \/salim-zamani\/admin\//.test(b));
+await probe('Admin page not indexed', `${SITE}robots.txt`, { headers: {} }, (s, b) => s === 404 || b.includes(`Disallow: ${BASE}admin/`));
 const FN = `${URL}/functions/v1/place-order`;
 const goodItem = { product_id: fakeUuid, quantity: 1 };
 const cust = { name: 'Probe Test', phone: '08000000000', address: 'probe address', city: 'Kaduna' };
 await probe('Order function: other websites blocked', FN, { method: 'POST', headers: { Origin: 'https://evil.example' }, body: JSON.stringify({ customer: cust, items: [goodItem], turnstileToken: 'x' }) }, refused);
-await probe('Order function: fake robot-check token refused', FN, { method: 'POST', headers: { Origin: 'https://abdvllah6323.github.io' }, body: JSON.stringify({ customer: cust, items: [goodItem], turnstileToken: 'fake' }) }, refused);
-await probe('Order function: no robot-check token refused', FN, { method: 'POST', headers: { Origin: 'https://abdvllah6323.github.io' }, body: JSON.stringify({ customer: cust, items: [goodItem] }) }, refused);
-await probe('Order function: honeypot refused', FN, { method: 'POST', headers: { Origin: 'https://abdvllah6323.github.io' }, body: JSON.stringify({ customer: cust, items: [goodItem], turnstileToken: 'x', website: 'spam' }) }, refused);
-await probe('Order function: GET refused', FN, { method: 'GET', headers: { Origin: 'https://abdvllah6323.github.io' } }, refused);
-await probe('Order function: huge body refused', FN, { method: 'POST', headers: { Origin: 'https://abdvllah6323.github.io' }, body: JSON.stringify({ customer: { ...cust, note: 'x'.repeat(20000) }, items: [goodItem], turnstileToken: 'x' }) }, refused);
+await probe('Order function: plain-http origin refused', FN, { method: 'POST', headers: { Origin: 'http://evil.example' }, body: JSON.stringify({ customer: cust, items: [goodItem], turnstileToken: 'x' }) }, refused);
+await probe('Order function: fake robot-check token refused', FN, { method: 'POST', headers: { Origin: ORIGIN }, body: JSON.stringify({ customer: cust, items: [goodItem], turnstileToken: 'fake' }) }, refused);
+await probe('Order function: no robot-check token refused', FN, { method: 'POST', headers: { Origin: ORIGIN }, body: JSON.stringify({ customer: cust, items: [goodItem] }) }, refused);
+await probe('Order function: honeypot refused', FN, { method: 'POST', headers: { Origin: ORIGIN }, body: JSON.stringify({ customer: cust, items: [goodItem], turnstileToken: 'x', website: 'spam' }) }, refused);
+await probe('Order function: GET refused', FN, { method: 'GET', headers: { Origin: ORIGIN } }, refused);
+await probe('Order function: huge body refused', FN, { method: 'POST', headers: { Origin: ORIGIN }, body: JSON.stringify({ customer: { ...cust, note: 'x'.repeat(20000) }, items: [goodItem], turnstileToken: 'x' }) }, refused);
 await probe('Website is up with CSP', SITE, { headers: {} }, (s, b) => s === 200 && /http-equiv="content-security-policy"/i.test(b));
 
 const fails = rows.filter((r) => r.includes('FAIL')).length;

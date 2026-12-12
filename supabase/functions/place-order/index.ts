@@ -1,7 +1,10 @@
 // Supabase Edge Function: place-order
 // The only door through which a website order can be created.
 //
-//  1. Accepts POST from the shop's own website only (exact origin match).
+//  1. Accepts POST only from a page whose address matches the hostname Cloudflare
+//     confirms the robot check was solved on. The site's address is not written
+//     here: the hostnames allowed in Cloudflare Turnstile decide it, so moving to
+//     a new domain only means adding that domain in Cloudflare.
 //  2. Rejects oversized or malformed bodies and filled-in honeypot fields.
 //  3. Verifies the Cloudflare Turnstile "not a robot" token with Cloudflare.
 //  4. Calls the database function place_order() with the service key, passing
@@ -11,21 +14,29 @@
 //
 // Secrets (Supabase Dashboard → Edge Functions → Secrets), never in this repo:
 //   TURNSTILE_SECRET_KEY, RESEND_API_KEY, OWNER_EMAIL, IP_SALT
+// Optional extra lock: SITE_ORIGINS=https://a.com,https://www.a.com (only these origins).
 // Optional, only once the owner has a verified domain in Resend:
 //   CUSTOMER_EMAILS=on, FROM_EMAIL (e.g. orders@hisdomain.com)
 // Provided automatically by Supabase: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 import { createClient } from 'npm:@supabase/supabase-js@2.119.2';
 
-const ALLOWED_ORIGINS = new Set(['https://abdvllah6323.github.io']);
-const SITE_HOSTNAME = 'abdvllah6323.github.io';
-const ADMIN_URL = 'https://abdvllah6323.github.io/salim-zamani/admin/';
-const TRACK_URL = 'https://abdvllah6323.github.io/salim-zamani/track/?t=';
 const MAX_BODY = 8 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PHONE = /^\+?[0-9][0-9 ()-]{6,19}$/;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 const env = (k: string) => Deno.env.get(k) ?? '';
+const BASE_PATH = /^\/(?:(?!\.{1,2}\/)[A-Za-z0-9._~-]{1,40}\/){0,3}$/;
+
+/** A well-formed https origin (no path, user or port tricks), and on SITE_ORIGINS when that is set. */
+function originOk(origin: string | null): origin is string {
+  if (!origin || origin.length > 200) return false;
+  let u: URL;
+  try { u = new URL(origin); } catch { return false; }
+  if (u.protocol !== 'https:' || u.port || u.username || u.password || u.origin !== origin) return false;
+  const lock = env('SITE_ORIGINS').split(',').map((x) => x.trim()).filter(Boolean);
+  return !lock.length || lock.includes(origin);
+}
 
 function headers(origin: string | null) {
   const h = new Headers({
@@ -34,7 +45,7 @@ function headers(origin: string | null) {
     'X-Content-Type-Options': 'nosniff',
     Vary: 'Origin',
   });
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
+  if (originOk(origin)) {
     h.set('Access-Control-Allow-Origin', origin);
     h.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
     h.set('Access-Control-Allow-Headers', 'authorization, apikey, content-type, x-client-info');
@@ -78,7 +89,7 @@ function validate(body: any): { customer: Customer; items: { product_id: string;
 }
 
 /** Returns '' when the token is valid, otherwise a short reason code (safe to show; no secrets). */
-async function verifyTurnstile(token: string): Promise<string> {
+async function verifyTurnstile(token: string, host: string): Promise<string> {
   const secret = env('TURNSTILE_SECRET_KEY').trim();
   if (!secret) return 'no-secret';
   const form = new FormData();
@@ -90,7 +101,7 @@ async function verifyTurnstile(token: string): Promise<string> {
     });
     const d = await r.json();
     if (d?.success !== true) return (Array.isArray(d?.['error-codes']) && d['error-codes'].join(',')) || 'rejected';
-    if (d?.hostname !== SITE_HOSTNAME) return 'hostname-mismatch';
+    if (d?.hostname !== host) return 'hostname-mismatch'; // solved on a different site than the one asking
     if (d?.action && d.action !== 'order') return 'action-mismatch';
     return '';
   } catch {
@@ -103,7 +114,7 @@ async function sha256Hex(s: string) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function emailOwner(ref: string, items: any[], c: Customer) {
+async function emailOwner(ref: string, items: any[], c: Customer, site: string) {
   const key = env('RESEND_API_KEY'), to = env('OWNER_EMAIL');
   if (!key || !to) return;
   const rows = items.map((i) =>
@@ -115,7 +126,7 @@ async function emailOwner(ref: string, items: any[], c: Customer) {
 <h3 style="margin:20px 0 6px;font-size:16px">Customer</h3>
 <p style="margin:0;word-break:break-word">${esc(c.name)}<br><a href="tel:${esc(c.phone.replace(/[^0-9+]/g, ''))}" style="color:#8e6234">${esc(c.phone)}</a>${c.email ? '<br>' + esc(c.email) : ''}<br>${esc(c.address)}, ${esc(c.city)}</p>
 ${c.note ? `<h3 style="margin:20px 0 6px;font-size:16px">Note</h3><p style="margin:0;white-space:pre-line;word-break:break-word">${esc(c.note)}</p>` : ''}
-<p style="margin:24px 0 0"><a href="${ADMIN_URL}" style="display:inline-block;background:#1c1612;color:#f7f1e9;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Open the dashboard</a></p></div>`;
+<p style="margin:24px 0 0"><a href="${esc(site + 'admin/')}" style="display:inline-block;background:#1c1612;color:#f7f1e9;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Open the dashboard</a></p></div>`;
   const text = `New order request ${ref}\n\n${items.map((i) => `${i.quantity} x ${i.name}`).join('\n')}\n\n${c.name}\n${c.phone}\n${c.email}\n${c.address}, ${c.city}\n${c.note ? '\nNote: ' + c.note : ''}\n\nContact the customer, then approve or reject in the dashboard.`;
   try {
     const r = await fetch('https://api.resend.com/emails', {
@@ -137,10 +148,10 @@ ${c.note ? `<h3 style="margin:20px 0 6px;font-size:16px">Note</h3><p style="marg
 }
 
 /** Customer confirmation email. Off unless CUSTOMER_EMAILS=on and FROM_EMAIL is a verified-domain address. */
-async function emailCustomer(ref: string, items: any[], c: Customer, token: string) {
+async function emailCustomer(ref: string, items: any[], c: Customer, token: string, site: string) {
   const key = env('RESEND_API_KEY'), from = env('FROM_EMAIL');
   if (env('CUSTOMER_EMAILS') !== 'on' || !key || !from || !c.email) return;
-  const link = TRACK_URL + token;
+  const link = `${site}track/?t=${token}`;
   const rows = items.map((i) => `<li>${esc(String(i.quantity))} × ${esc(String(i.name))}</li>`).join('');
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;color:#1f1814">
 <h2 style="margin:0 0 6px">Thank you, ${esc(c.name.split(' ')[0])}!</h2>
@@ -161,9 +172,9 @@ async function emailCustomer(ref: string, items: any[], c: Customer, token: stri
 
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin');
-  if (req.method === 'OPTIONS') return new Response(null, { status: origin && ALLOWED_ORIGINS.has(origin) ? 204 : 403, headers: headers(origin) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: originOk(origin) ? 204 : 403, headers: headers(origin) });
   if (req.method !== 'POST') return fail(origin, 405, 'Method not allowed.');
-  if (!origin || !ALLOWED_ORIGINS.has(origin)) return fail(origin, 403, 'Forbidden.');
+  if (!originOk(origin)) return fail(origin, 403, 'Forbidden.');
   if (!(req.headers.get('content-type') ?? '').includes('application/json')) return fail(origin, 415, 'Invalid request.');
   if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY) return fail(origin, 413, 'Request too large.');
 
@@ -175,9 +186,14 @@ Deno.serve(async (req) => {
 
   const v = validate(body);
   if (typeof v === 'string') return fail(origin, 400, v);
+  // Where the site lives on that origin (e.g. "/" or "/salim-zamani/"), for links in emails.
+  // Only a short plain path is accepted; the origin itself is the one Cloudflare vouched for below.
+  const b = (body as { base?: unknown }).base;
+  const basePath = typeof b === 'string' && BASE_PATH.test(b) ? b : '/';
+  const site = origin + basePath;
 
   const ip = (req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || '').split(',')[0].trim().slice(0, 64);
-  const why = await verifyTurnstile(v.token);
+  const why = await verifyTurnstile(v.token, new URL(origin).hostname);
   if (why) {
     console.error('turnstile failed', why);
     return fail(origin, 403, `The security check failed. Please refresh the page and try again. (${why.slice(0, 80)})`);
@@ -199,8 +215,8 @@ Deno.serve(async (req) => {
   const items = Array.isArray(row.items) ? row.items : [];
   const token = /^[0-9a-f]{64}$/.test(String(row.track_token ?? '')) ? String(row.track_token) : '';
   await Promise.all([
-    emailOwner(row.order_ref, items, v.customer),
-    token ? emailCustomer(row.order_ref, items, v.customer, token) : Promise.resolve(),
+    emailOwner(row.order_ref, items, v.customer, site),
+    token ? emailCustomer(row.order_ref, items, v.customer, token, site) : Promise.resolve(),
   ]);
   const safeItems = items.map((i: any) => ({ name: String(i.name), quantity: Number(i.quantity) }));
   return reply(origin, 200, { ok: true, ref: row.order_ref, items: safeItems, track: token });

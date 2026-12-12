@@ -9,7 +9,8 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
-    "astro": "7.4.13"
+    "astro": "7.4.13",
+    "qrcode-generator": "2.0.4"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

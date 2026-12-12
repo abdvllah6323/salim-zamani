@@ -1,0 +1,9 @@
+# Netlify: connect the repository and it builds with these settings.
+# Netlify sets URL to the site's address (custom domain included), which astro.config.mjs reads.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NPM_FLAGS = "--ignore-scripts"

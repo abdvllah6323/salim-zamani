@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: write
+  pages: read
 
 jobs:
   probe:
@@ -29,6 +30,14 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22 }
+      - name: Find the live address
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OVERRIDE: ${{ vars.SITE_URL }}
+        run: |
+          url="$OVERRIDE"
+          [ -n "$url" ] || url=$(gh api "repos/${{ github.repository }}/pages" --jq .html_url)
+          echo "SITE_URL=${url/#http:/https:}" >> "$GITHUB_ENV"
       - run: node scripts/live-attack.mjs | tee "$RUNNER_TEMP/report.md"
       - name: Save report to security-results branch
         env:

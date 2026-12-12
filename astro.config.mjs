@@ -3,10 +3,30 @@ import { defineConfig } from 'astro/config';
 
 const SUPABASE = 'https://oneqzqweuiedmhunrfog.supabase.co';
 
-// GitHub Pages serves the site under /salim-zamani until a custom domain is connected.
+// The site's address is never written in the code. It comes from where the site is built:
+//   SITE_URL                       set by the GitHub deploy from the Pages settings (custom domain
+//                                  included), or by hand on any other host
+//   URL                            Netlify sets this automatically
+//   VERCEL_PROJECT_PRODUCTION_URL  Vercel sets this automatically
+// With none of them, the site is built for the root of whatever domain serves it.
+/** @type {Record<string, string | undefined>} */
+const env = /** @type {any} */ (globalThis).process.env;
+
+function siteAddress() {
+  const raw = env.SITE_URL
+    || env.URL
+    || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : '');
+  if (!raw) return { site: undefined, base: '/' };
+  const u = new URL(raw);
+  if (u.protocol !== 'https:' && u.hostname !== 'localhost') u.protocol = 'https:';
+  const base = ('/' + u.pathname.replace(/^\/+|\/+$/g, '') + '/').replace('//', '/');
+  return { site: u.origin, base };
+}
+const { site, base } = siteAddress();
+
 export default defineConfig({
-  site: 'https://abdvllah6323.github.io',
-  base: '/salim-zamani',
+  site,
+  base,
   trailingSlash: 'always',
   output: 'static',
   build: { inlineStylesheets: 'never', assets: 'assets' },

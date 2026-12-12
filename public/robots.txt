@@ -1,4 +1,0 @@
-User-agent: *
-Disallow: /salim-zamani/admin/
-Disallow: /salim-zamani/track/
-Disallow: /salim-zamani/checkout/
