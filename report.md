@@ -1,8 +1,8 @@
 # Live attack report
 
-2026-12-12T15:57:21.237Z
+2026-12-12T16:11:20.238Z
 
-**35/35 passed**
+**36/36 passed**
 
 | Result | Check | HTTP | Response |
 |---|---|---|---|
@@ -34,7 +34,8 @@
 | PASS | Admin stats closed to the public | 401 | `{"code":"42501","details":null,"hint":null,"message":"permission denied for function admin_stats"}` |
 | PASS | Admin status closed to the public | 401 | `{"code":"42501","details":null,"hint":null,"message":"permission denied for function admin_status"}` |
 | PASS | Admin page not indexed | 200 | `User-agent: * Disallow: /salim-zamani/admin/ Disallow: /salim-zamani/track/ Disallow: /salim-zamani/checkout/ ` |
-| PASS | Order function: other websites blocked | 403 | `{"ok":false,"error":"Forbidden."}` |
+| PASS | Order function: other websites blocked | 403 | `{"ok":false,"error":"The security check failed. Please refresh the page and try again. (invalid-input-response)"}` |
+| PASS | Order function: plain-http origin refused | 403 | `{"ok":false,"error":"Forbidden."}` |
 | PASS | Order function: fake robot-check token refused | 403 | `{"ok":false,"error":"The security check failed. Please refresh the page and try again. (invalid-input-response)"}` |
 | PASS | Order function: no robot-check token refused | 400 | `{"ok":false,"error":"Please complete the security check."}` |
 | PASS | Order function: honeypot refused | 400 | `{"ok":false,"error":"Invalid request."}` |
