@@ -907,3 +907,14 @@ img.fade.ld{opacity:1}
 .summary .sk-btn{height:48px;border-radius:999px}
 .sk-fine{display:flex;flex-direction:column;gap:11px;padding:4px 0 4px 28px}
 .sk-fine .sk-line{height:12px}
+/* "More categories" card: the list takes the space left and fades out instead of running under the caption */
+.cat.more .ph{overflow:hidden}
+.cat.more h3{flex:none;line-height:1.1}
+.cat.more ul{flex:1;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+.cat.more>span{white-space:nowrap;left:22px;right:22px}
+@media(max-width:600px){
+ .cat.more .ph{padding:18px 16px 58px;gap:10px}
+ .cat.more h3{font-size:clamp(17px,5vw,20px)}
+ .cat.more ul{font-size:13.5px;line-height:1.6}
+ .cat.more>span{left:16px;right:16px}
+}
